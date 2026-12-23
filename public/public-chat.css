@@ -1,32 +1,15 @@
-/* Keep both choices on one line above the single send action when space allows. */
 #question [hidden]{display:none!important}
-#jr-sharing{font-size:13px;line-height:1.4;color:var(--text);margin:0 0 .45rem}
-#jr-state{display:flex;align-items:center;gap:.18rem 1.1rem;flex-wrap:wrap}
-#jr-save-row,#jr-link-row{display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.17rem 0;min-height:1.9rem;font:600 13px/1.35 'DM Sans',sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
-#jr-link-row{border-inline-start:1px solid var(--line);padding-inline-start:1rem}
-#jr-state input{width:16px;height:16px;margin:0;padding:0;accent-color:var(--lav);flex:none;cursor:pointer}
-#jr-state input:focus-visible{outline:2px solid var(--lav);outline-offset:3px}
-#jr-shared-note{min-width:0;flex:1;font-weight:600;font-size:12px;text-wrap:pretty}
-#jr-shared-note:empty{display:none}
-#jr-delete{margin-left:auto;color:var(--lav);text-decoration:underline;text-underline-offset:3px;flex:none;font-weight:700;padding:3px 0}
-#jr-error{background:var(--lift);color:var(--ink);margin-top:.3rem;border-radius:10px;padding:.5rem .7rem}
+#jr-error{background:var(--lift);color:var(--ink);margin:0 0 .45rem;border-radius:10px;padding:.5rem .7rem;font-size:13px;line-height:1.35}
 #question .queryline textarea{min-width:0;flex:1}
+#qa #question{flex:none;padding-bottom:.2rem}
+#jr-foot{flex:none;text-align:center;background:var(--slab);padding:.2rem .7rem calc(.48rem + env(safe-area-inset-bottom))}
 @media(max-width:480px),(max-height:740px){
- #jr-sharing{line-height:1.35;margin-bottom:.35rem}
- #jr-state{column-gap:.85rem}
- #jr-save-row,#jr-link-row{font-size:12.5px;gap:.4rem}
- #jr-link-row{padding-inline-start:.8rem}
  #viewer[data-greeting] #qa #suggestions button{font-size:.82rem;min-height:2.25rem;padding:.38rem .73rem}
  #question .queryline #send-jr{padding-inline:.92rem}
 }
-@media(max-width:355px){
- #jr-state{column-gap:.65rem}
- #jr-link-row{padding-inline-start:0;border:0}
- #jr-save-row,#jr-link-row{font-size:12px}
-}
 @media(max-height:525px){
- #question[data-sharing]{padding-block:.3rem}
- #jr-sharing{font-size:12px}
- #viewer[data-section=qa] #question[data-sharing]{flex-shrink:0;max-height:calc(100dvh - 116px);overflow:auto}
+ #qa #question{padding-block:.28rem .12rem}
+ #jr-foot{padding-block:.13rem calc(.26rem + env(safe-area-inset-bottom))}
+ #viewer[data-section=qa] #question[data-sharing]{max-height:calc(100dvh - 150px);overflow:auto}
 }
 #question #send-jr:hover{transform:none}

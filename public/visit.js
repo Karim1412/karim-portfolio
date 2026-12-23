@@ -1,15 +1,18 @@
-/* Basic visit sharing is on for a new tab. The detailed activity stream,
-   recognition across visits, introductions and chat are independent choices. */
+/* New visits share activity and use a random portfolio-only browser key.
+   Honor prior choices, browser privacy signals and local preview mode. */
 (() => {
  'use strict';
  const el=id=>document.getElementById(id);
  const box=el('kt-privacy'),form=el('kt-form'),viewer=el('viewer');
  const key='kt-tab-v2',persistent='kt-remember-v2',windowMs=1800000,month=30*86400000;
  const offline=document.documentElement.hasAttribute('data-local-preview')||location.protocol==='file:';
- const offKey='kt-visits-off',settings=el('kt-settings'),details=el('kt-detailed');
+ const offKey='kt-visits-off',settings=el('kt-privacy-link'),details=el('kt-detailed');
  const signal=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
- const savedOff=()=>{try{return localStorage.getItem(offKey)==='1'}catch{return false}};
- const setOff=value=>{try{if(value)localStorage.setItem(offKey,'1');else localStorage.removeItem(offKey)}catch{}};
+ const detailsOff='kt-details-off',returnOff='kt-return-off';
+ const optOut=k=>{try{return localStorage.getItem(k)==='1'}catch{return false}};
+ const storeOff=(k,off)=>{try{if(off)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch{}};
+ const savedOff=()=>optOut(offKey);
+ const setOff=value=>storeOff(offKey,value);
  const hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
  const valid=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
  const remembered=()=>{
@@ -22,32 +25,30 @@
  };
  let state={};
  try{state=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch{}
- const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({...state,sharingVersion:3}))}catch{}};
+ const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({...state,sharingVersion:4}))}catch{}};
  const expired=()=>!state.started||Date.now()-state.started>=windowMs;
- const enabled=()=>!signal&&!offline&&(state.choice==='basic'||state.choice==='yes');
+ const enabled=()=>!signal&&!offline&&!savedOff()&&(state.choice==='basic'||state.choice==='yes');
  const active=()=>enabled()&&valid(state.token)&&!expired();
- const detailed=()=>state.choice==='yes'&&active();
+ const detailed=()=>state.choice==='yes'&&active()&&!optOut(detailsOff);
  // Pin the current visit at the first send, even if Firebase takes time to
  // get ready. A retry must never pick up a different visit from this tab.
- window.ktLinkable=()=>enabled()&&!savedOff();
+ window.ktLinkable=enabled;
  window.ktBeginVisitLink=()=>{
    if(!window.ktLinkable())return null;
    if(!active())start();
    if(!active())return null;
    const initial=state.token;
-   const current=()=>active()&&!savedOff()&&state.token===initial;
+   const current=()=>active()&&state.token===initial;
    return async()=>{
      if(!current())return '';
      const ok=await start();
      return ok&&current()?initial:'';
    };
  };
- // Older cached chat clients can still resolve an explicitly selected link.
- window.ktLinkToVisit=async()=>await window.ktBeginVisitLink()?.()||'';
  const page=()=>/^#project\/(oued|motoguard|aquasphere|arco|quiz|battle|scizor|football|bijoux)$/.test(location.hash)?location.hash.slice(1):document.body.dataset.section||'home';
  const landing=page();
  const rememberCheck=el('kt-remember-more');
- let browser=remembered();
+ let browser=offline?null:remembered();
  if(!state||typeof state!=='object'||Array.isArray(state))state={};
  const legacyOff=state.choice==='no'&&!state.sharingVersion;
  if(signal||savedOff()||state.choice==='no'||offline){
@@ -56,19 +57,31 @@
    state.choice='no';state.ready=false;state.started=0;state.linked=false;
    if(legacyOff&&!signal&&!offline)setOff(true);
  }else{
+   // An existing basic visit stays basic. A saved preference also applies to
+   // new tabs. Never upgrade an earlier record just because the site changed.
+   if(browser?.details===false)storeOff(detailsOff,true);
+   if(!browser&&state.retired&&!state.linked)storeOff(returnOff,true);
+   if(optOut(returnOff))browser=null;
    if(browser){
      const nav=performance.getEntriesByType('navigation')[0];
      if(!state.linked||nav?.type==='navigate')state={};
-     // Reading the previous version is safe because remembering was explicit.
-     state.choice=browser.details===false?'basic':'yes';
    }else if(state.linked)state={};
-   if(!['yes','basic'].includes(state.choice))state.choice='basic';
+   const existing=state.choice==='basic'||state.choice==='yes';
+   const basic=optOut(detailsOff)||browser?.details===false||state.choice==='basic';
+   if(basic)limitToBasic();else state.choice='yes';
+   // Without local storage this remains a single visit. No fingerprint fallback.
+   if(!existing&&!browser&&!optOut(returnOff))enableMemory(!basic);
  }
  save();
+ function limitToBasic(){
+   state.choice='basic';
+   if(state.source)state.source=basicSource();
+   state.events=[];state.seen={};
+ }
  function unremember(){
    if(browser){
      state.retired=browser.id;
-     try{localStorage.removeItem(persistent)}catch{}
+     try{if(remembered()?.id===browser.id)localStorage.removeItem(persistent)}catch{}
    }
    browser=null;state.linked=false;rememberCheck.checked=false;
  }
@@ -113,15 +126,66 @@
  }
  let busy,timeout,waiting=false;
  let trackedPage=page(),mark=performance.now(),visible=!document.hidden;
- function announce(){
-   const label=offline?'Local preview':!enabled()?'Sharing off':state.choice==='basic'?'Visit shared':'Details on';
-   const title=(offline?'Offline preview':!enabled()?'Visit sharing is off':state.choice==='basic'?'Basic visit sharing is on':'Detailed visit sharing is on')+'. Manage visit privacy and introductions';
-   if(el('kt-indicator').textContent!==label)el('kt-indicator').textContent=label;
-   settings.title=title;
-   settings.setAttribute('aria-label',title);
-   settings.dataset.enabled=enabled()?'yes':'no';
-   window.dispatchEvent(new Event('kt-visit-state'));
+ // A single notice follows the active footer, including native modal chat.
+ const notice=el('kt-notice'),copy=el('kt-notice-copy'),picker=el('kt-share-mode');
+ const privateKey='kt-jr-private',unlinkKey='kt-jr-unlinked';
+ let privateChat=optOut(privateKey),separate=optOut(unlinkKey),chosen=false;
+ const preferences=()=>{
+   const visits=window.ktLinkable();
+   const chats=!offline&&!signal&&!privateChat&&!optOut(privateKey);
+   const link=visits&&chats&&!separate&&!optOut(unlinkKey);
+   return {visits,chats,link,chosen};
+ };
+ window.ktPrivacy=preferences;
+ const activeMode=()=>{
+   const {visits,chats,link}=preferences();
+   return link?'linked':visits&&chats?'separate':visits?'visits':chats?'chats':'off';
+ };
+ function noticeFor(mode){
+   if(mode==='off')return 'Visit and chat sharing are off.';
+   if(mode==='chats')return 'Karim sees chats for 30 days. Visit sharing is off.';
+   const data=state.choice==='yes'?'activity, estimated city':'basic visit details';
+   const span=browser?' across visits':'';
+   if(mode==='linked')return 'Karim sees '+data+' and linked chats'+span+' for 30 days.';
+   const tail=mode==='visits'?'Chat sharing is off.':'Chats are saved separately.';
+   const visit=state.choice==='yes'?'activity and estimated city':data;
+   return 'Karim sees '+visit+span+' for 30 days. '+tail;
  }
+ function refreshNotice(){
+   const inChat=viewer.open&&viewer.dataset.section==='qa';
+   const slot=el(inChat?'jr-foot':'kt-home-foot');
+   if(notice.parentElement!==slot)slot.append(notice);
+   const chat=inChat?window.ktThreadStatus?.():'';
+   const {visits}=preferences();
+   let text=noticeFor(activeMode());
+   if(offline)text='Local preview. No visit or chat data is saved.';
+   else if(chat==='private')text=visits?noticeFor('visits'):'No new messages are shared with Karim.';
+   else if(chat==='unlinked')text=noticeFor(visits?'separate':'chats');
+   else if(chat==='linked'&&visits)text=noticeFor('linked');
+   if(copy.textContent!==text)copy.textContent=text;
+ }
+ function setChatOptions(value){
+   const old=activeMode();
+   privateChat=value==='off'||value==='visits';
+   separate=value!=='linked';
+   storeOff(privateKey,privateChat);
+   storeOff(unlinkKey,separate);
+   if(value!==old)chosen=true;
+ }
+ function announce(){
+   window.dispatchEvent(new Event('kt-visit-state'));
+   refreshNotice();
+ }
+ window.addEventListener('kt-thread-state',refreshNotice);
+ window.addEventListener('storage',e=>{
+   if(e.key!==privateKey&&e.key!==unlinkKey&&e.key!==null)return;
+   // An opt-out in any open tab must apply immediately. Re-enabling on
+   // another tab must not reclassify an existing private conversation.
+   if(optOut(privateKey))privateChat=true;
+   if(optOut(unlinkKey))separate=true;
+   announce();
+   if(box.open&&form.hidden)show();
+ });
  async function post(payload){
    if(offline)throw Error('The local preview cannot send visit data.');
    const res=await fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -132,7 +196,11 @@
  function start(){
    if(!enabled())return;
    if(busy)return busy;
-   if(browser&&Date.now()>=browser.until){unremember();state.choice='basic';state.ready=false;state.started=0;save();announce()}
+   if(browser&&Date.now()>=browser.until){
+     unremember();state.ready=false;state.started=0;
+     if(!optOut(returnOff))enableMemory(state.choice==='yes');
+     save();announce();
+   }
    if(expired()||!valid(state.token)){
      if(state.token)state.previous=[...(state.previous||[]),state.token].slice(-10);
      mark=performance.now();trackedPage=page();visible=!document.hidden;
@@ -145,7 +213,7 @@
    busy=post({kind:'start',...scope,token,...source,entry,...(browser?{remember:true,browserToken:browser.id}:{})}).then(()=>{
      if(state.token===token&&enabled()){
        state.ready=true;save();
-       if(box.open&&!el('kt-info').hidden)el('kt-summary').textContent=state.choice==='yes'?'Detailed visit sharing is on.':'Basic visit sharing is on.';
+       if(box.open&&!el('kt-info').hidden)el('kt-summary').textContent=noticeFor(activeMode());
        if(waiting)flush();
        return true;
      }
@@ -189,6 +257,11 @@
    save();announce();
  }
  window.addEventListener('storage',event=>{
+   // A more restrictive choice in a second tab takes effect here as well.
+   if(event.key===detailsOff&&event.newValue==='1'&&state.choice==='yes'){
+     clearTimeout(timeout);waiting=false;limitToBasic();save();announce();
+     if(box.open&&form.hidden)show();
+   }
    if((event.key===offKey&&event.newValue==='1')||
       (browser&&(event.key===persistent||event.key===null)&&remembered()?.id!==browser.id)){
      stop(false);
@@ -198,6 +271,13 @@
  let applying=false;
  async function choose(){
    if(applying||signal||offline)return;
+   const selected=picker.value;
+   if(!['linked','separate','visits','chats','off'].includes(selected))return;
+   setChatOptions(selected);
+   if(selected==='off'||selected==='chats'){
+     stop();box.close();return;
+   }
+   announce();
    const more=details.checked,link=rememberCheck.checked;
    const next=more?'yes':'basic';
    const previous=state.choice;
@@ -212,8 +292,10 @@
        // A previously linked visit cannot take new unlinked activity.
        unremember();state.started=0;state.ready=false;
      }
+     storeOff(detailsOff,!more);
+     storeOff(returnOff,!link);
      setOff(false);
-     state.choice=next;
+     if(more)state.choice=next;else limitToBasic();
      const current=active(),linkCurrent=link&&current&&!state.linked;
      if(current&&previous!==next){
        clearTimeout(timeout);waiting=false;mark=performance.now();trackedPage=page();
@@ -232,23 +314,28 @@
    }catch{el('kt-result').textContent='Could not save these options. Please try again.'}
    finally{applying=false;el('kt-on').disabled=signal||offline;announce()}
  }
+ function adjustOptions(){
+   const hide=offline||signal||picker.value==='off'||picker.value==='chats';
+   el('kt-extra').hidden=hide;
+   details.disabled=rememberCheck.disabled=hide;
+ }
+ picker.onchange=adjustOptions;
  el('kt-on').onclick=choose;
  function show(introduce=false){
    el('kt-result').textContent='';
    el('kt-info').hidden=introduce;
    form.hidden=!introduce||!!state.sent;
    rememberCheck.checked=!!browser;details.checked=state.choice==='yes';
-   details.disabled=rememberCheck.disabled=signal||offline;
+   picker.value=activeMode();
+   picker.disabled=signal||offline;
+   adjustOptions();
    el('kt-on').disabled=signal||offline||applying;
-   el('kt-on').textContent=enabled()?'Save choices':'Turn sharing on';
-   el('kt-off').textContent=enabled()?'Stop sharing':'Close';
-   el('kt-summary').textContent=offline?'Local preview. No visit data is sent.':
-     signal?'Your browser privacy signal keeps visit sharing off.':
-     !enabled()?'Visit sharing is off.':!state.ready?'Sharing is on. This visit is not confirmed yet.':
-     state.choice==='yes'?'Detailed visit sharing is on.':'Basic visit sharing is on.';
+   el('kt-off').textContent=activeMode()==='off'?'Close':'Stop sharing';
+   el('kt-summary').textContent=offline?'Local preview. Sharing is off.':
+     signal?'Your browser privacy signal keeps sharing off.':noticeFor(activeMode());
    el('kt-say').hidden=offline;
    el('kt-delete').hidden=offline||!(state.token||state.standalone||state.questionToken||browser||state.retired||state.questions?.length);
-   el('kt-heading').textContent=introduce?'Introduce yourself':'Visit privacy';
+   el('kt-heading').textContent=introduce?'Introduce yourself':'Privacy';
    if(introduce){
      if(state.sent)el('kt-result').textContent='Thanks, Karim has your introduction.';
      el('kt-permission').textContent='Share these details with Karim by email and in his dashboard for up to 30 days. Emails can remain in his inbox.'+(active()?' Include my shared visit details and any chats linked to this visit.':' Visit analytics stay separate.');
@@ -256,10 +343,13 @@
    if(!box.open){box.showModal();box.scrollTop=0}
    if(!form.hidden)form.elements.namedItem('name').focus();else el('kt-close').focus();
  }
- settings.onclick=()=>show();
+ settings.onclick=e=>{e.preventDefault();show()};
  if(offline)el('kt-intro').hidden=true;
  el('kt-intro').onclick=el('kt-say').onclick=()=>show(true);
- el('kt-off').onclick=()=>{if(enabled())stop();box.close()};
+ el('kt-off').onclick=()=>{
+   if(activeMode()!=='off'){setChatOptions('off');stop()}
+   box.close();
+ };
  el('kt-close').onclick=el('kt-cancel').onclick=()=>box.close();
  box.onclose=()=>{form.reset();announce()};
  el('kt-delete').onclick=async()=>{
@@ -271,7 +361,7 @@
      for(const id of groups)await post({kind:'forgetBrowser',token:id,browserToken:id});
      await Promise.all(old.map(token=>post({kind:'forget',token})));
      state={choice:'no'};save();show();
-     el('kt-result').textContent='Visit records removed. Use Delete chat in Karim Jr to remove a saved conversation. Sent mail and exports remain.';
+     el('kt-result').textContent='Visit records removed. Use Delete chat to remove a saved chat. Sent mail and exports remain.';
    }catch{el('kt-result').textContent='Sharing stopped. Could not confirm removal. Retry here or contact Karim.'}
    finally{el('kt-delete').disabled=false}
  };
@@ -294,13 +384,7 @@
  // No chat text or session identifiers are sent through visit analytics.
  new MutationObserver(()=>record(page())).observe(document.body,{attributes:true,attributeFilter:['data-section']});
  new MutationObserver(()=>{
-   if(viewer.open&&viewer.dataset.section==='study'&&!el('kt-deep-choice')){
-     const control=document.createElement('button');
-     control.id='kt-deep-choice';control.className='plain';control.type='button';
-     control.setAttribute('aria-haspopup','dialog');control.textContent='Visit privacy';
-     control.onclick=()=>show();
-     el('study').querySelector('.study-nav')?.append(control);
-   }
+   refreshNotice();
    if(viewer.open){
      const what={study:page(),meet:'about',courses:'training',qa:'chat',catalog:'catalog',draft:'email'}[viewer.dataset.section];
      if(what)record(what);
@@ -328,8 +412,17 @@
  },true);
  el('match').addEventListener('submit',()=>record('role'));
  window.addEventListener('pagehide',()=>{flush();visible=false;});
- window.addEventListener('pageshow',e=>{if(e.persisted){if(savedOff()&&enabled())stop(false);visible=!document.hidden;mark=performance.now();start()}});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{if(savedOff()&&enabled())stop(false);visible=true;mark=performance.now();announce();start()}});
+ function syncPrivacy(){
+   if(state.choice==='no')return;
+   if(savedOff()||(browser&&(optOut(returnOff)||remembered()?.id!==browser.id))){
+     stop(false);return;
+   }
+   if(optOut(detailsOff)&&state.choice==='yes'){
+     clearTimeout(timeout);waiting=false;limitToBasic();save();announce();
+   }
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted){syncPrivacy();visible=!document.hidden;mark=performance.now();start()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{syncPrivacy();visible=true;mark=performance.now();announce();start()}});
  setInterval(()=>{if(!document.hidden&&enabled()){if(expired())start();else if(detailed())flush()}},30000);
  announce();
  if(!document.hidden)start();
