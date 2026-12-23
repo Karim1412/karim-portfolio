@@ -14,7 +14,7 @@
    hello.hidden=!welcome;
    modal.toggleAttribute('data-thinking',busy);
    modal.toggleAttribute('data-greeting',welcome);
-   send.disabled=input.disabled=busy;
+   send.disabled=input.disabled=busy||!!publicRoom?.locked();
    if(modal.open&&modal.dataset.section==='qa')window.jrMotion?.play(busy?'think':event);
  }
  let turns=[],busy=false,abort=null,usesGroq=false,configured=false,questionScope='';
@@ -101,12 +101,12 @@
      configured=true;status.textContent=usesGroq?hosted:local;
    }catch{usesGroq=false}
  }
- async function reply(q,via='typed',choice){
+ async function reply(q,via='typed'){
    q=q.trim();if(!q||busy)return;
    if(/gsk_[a-z0-9]{10,}|sk-[a-z0-9_-]{12,}/i.test(q)){
      input.value='';grow();line('Please keep API keys out of chat. Your message was not sent.');placeGuide('idle');revealLatest();return;
    }
-   if(publicRoom&&!publicRoom.canSend(q,via,choice))return;
+   if(publicRoom&&!publicRoom.canSend(q))return;
    const saved=(publicRoom?.sharing()?publicRoom:null);
    busy=true;
    const ctl=new AbortController();abort=ctl;
@@ -198,7 +198,7 @@
  window.visualViewport?.addEventListener('scroll',fitScreen);
  fitScreen();buttons(initial);
  if(window.startPublicJr){
-   publicRoom=window.startPublicJr({reset:clear,submit:reply,grow});
+   publicRoom=window.startPublicJr({reset:clear});
  }
 })();
 
