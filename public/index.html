@@ -28,11 +28,11 @@
   <script defer src="search.js"></script>
   <script defer src="mascot.js"></script>
   <script defer src="question-guard.js"></script>
-  <script defer src="public-chat.js?v=5"></script>
-  <script defer src="junior.js?v=5"></script>
-  <link rel="stylesheet" href="visit.css?v=5">
-  <link rel="stylesheet" href="public-chat.css?v=5">
-  <script defer src="visit.js?v=5"></script>
+  <script defer src="public-chat.js?v=6"></script>
+  <script defer src="junior.js?v=6"></script>
+  <link rel="stylesheet" href="visit.css?v=7">
+  <link rel="stylesheet" href="public-chat.css?v=6">
+  <script defer src="visit.js?v=7"></script>
 </head>
 <body id="top">
   <a class="skip" href="#projects">Skip to projects</a>
@@ -292,9 +292,13 @@
       <a href="https://www.linkedin.com/in/thabet-karim-04b8b9345" title="LinkedIn" aria-label="Karim on LinkedIn" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#linkedin"/></svg></a>
       <span class="place"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>Sousse, Tunisia</span>
     </div>
-    <button id="advance" aria-label="Go to next section"><svg class="icon" aria-hidden="true"><use href="#mouse"/></svg><span>Scroll to explore</span></button>
+    <div class="kt-center">
+      <button id="advance" aria-label="Go to next section"><svg class="icon" aria-hidden="true"><use href="#mouse"/></svg><span>Scroll to explore</span></button>
+      <div id="kt-home-foot">
+        <small id="kt-notice"><span id="kt-notice-copy">Karim sees activity, estimated city and linked chats across visits for 30 days.</span> <a id="kt-privacy-link" href="#kt-privacy" aria-haspopup="dialog" aria-controls="kt-privacy">Privacy</a></small>
+      </div>
+    </div>
     <div class="tools">
-      <button id="kt-settings" class="round" aria-label="Visit privacy and introductions" title="Visit privacy and introductions" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v5c0 5.5 3.6 9 8.5 11.5 4.9-2.5 8.5-6 8.5-11.5v-5z"/><path d="m8.5 12 2.4 2.4 4.9-5"/></svg><span id="kt-indicator">Privacy</span></button>
       <button class="round" id="motion" aria-label="Pause motion" title="Pause motion"><svg class="icon"><use href="#pause"/></svg></button>
       <button class="button small glass" id="ask" aria-label="Ask Karim Jr" aria-haspopup="dialog" title="Ask Karim Jr"><span class="art junior-face" aria-hidden="true"></span><span class="ask-label">Ask Karim Jr</span></button>
     </div>
@@ -353,20 +357,12 @@
       <p>Ask me about Karim’s projects, experience or how his skills fit your team.</p>
     </div>
     <div id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <div id="suggestions" aria-label="Suggested questions"></div>
+    <div id="suggestions" aria-label="Suggested questions" aria-describedby="kt-notice-copy"></div>
   </div>
   <form id="question">
-    <div id="jr-sharing" hidden>
-      <div id="jr-state">
-        <label id="jr-save-row" hidden title="Questions and replies in Karim’s dashboard for 30 days"><input id="jr-save" type="checkbox" autocomplete="off" aria-describedby="kt-chat-details" checked>Share chat with Karim</label>
-        <label id="jr-link-row" hidden title="Current visit and any introduction"><input type="checkbox" id="jr-link" autocomplete="off" aria-describedby="kt-chat-details" checked>Link to visit</label>
-        <span id="jr-shared-note" role="status"></span>
-        <button type="button" id="jr-delete" hidden>Delete chat</button>
-      </div>
-      <div role="alert" id="jr-error" hidden></div>
-    </div>
+    <div role="alert" id="jr-error" hidden></div>
     <label class="sr" for="query">Your question about Karim</label>
-    <div class="queryline"><textarea rows="1" maxlength="600" required placeholder="Ask about Karim’s work…" id="query" aria-describedby="jr-sharing"></textarea><button class="button primary" id="send-jr" type="submit" aria-describedby="jr-sharing">Send</button></div>
+    <div class="queryline"><textarea rows="1" maxlength="600" required placeholder="Ask about Karim’s work…" id="query" aria-describedby="kt-notice-copy jr-error"></textarea><button class="button primary" id="send-jr" type="submit" aria-describedby="kt-notice-copy jr-error">Send</button></div>
   </form>
   <form id="match" hidden>
    <h3>How does Karim fit your role?</h3><p>Choose an area or paste the skills you need. I’ll find examples from Karim’s projects and experience.</p>
@@ -376,6 +372,7 @@
    <div class="match-row"><button class="button primary">Find matches</button><small>Matched on this device</small></div>
    <div id="matches" aria-live="polite"></div>
   </form>
+  <footer id="jr-foot"></footer>
  </section>
         <form id="draft" hidden>
           <p>Prepare a message for <a href="mailto:karim.thabet@ieee.org">karim.thabet@ieee.org</a>. Your email app will open for you to review and send it.</p>
@@ -391,20 +388,34 @@
   <dialog id="kt-privacy" aria-labelledby="kt-heading">
     <div class="kt-pop">
       <button type="button" id="kt-close" aria-label="Close dialog">×</button>
-      <h2 id="kt-heading">Visit privacy</h2>
+      <h2 id="kt-heading">Privacy</h2>
       <section id="kt-info">
         <p id="kt-summary"></p>
-        <p>Basic sharing records the time, country, device type, source category and first page for this visit. Karim can see the visit in his dashboard for 30 days and may receive an email alert. Emails can stay in his inbox.</p>
-        <label class="kt-memory"><input type="checkbox" id="kt-detailed" autocomplete="off">Include more details about this visit</label>
-        <p class="kt-explain">This adds estimated city, region, time zone, referring site, link tags, browser, language, operating system, screen size category, sections viewed, time and actions.</p>
+        <label for="kt-share-mode" class="kt-mode-label">What Karim can see</label>
+        <select id="kt-share-mode" autocomplete="off">
+          <option value="linked">Visits and linked chats</option>
+          <option value="separate">Visits and chats separately</option>
+          <option value="visits">Visits only</option>
+          <option value="chats">Chats only</option>
+          <option value="off">Neither visits nor chats</option>
+        </select>
+        <details class="kt-about" id="kt-extra">
+        <summary>Visit details and return visits</summary>
+        <label class="kt-memory"><input type="checkbox" id="kt-detailed" autocomplete="off">Share detailed activity</label>
+        <p class="kt-explain">On by default. This includes approximate city and region, time zone, referring site, campaign tags, browser, language, operating system, screen size category, sections viewed, time spent and actions on this site.</p>
         <label class="kt-memory"><input type="checkbox" id="kt-remember-more" autocomplete="off">Remember this browser and link visits for 30 days</label>
-        <p class="kt-explain">A random ID can link visits by anyone who uses this browser. Leave this off to keep visits separate.</p>
+        <p class="kt-explain">On by default when storage is available. A random ID links visits to this site from the same browser, including on a shared device. Turn this off to keep future visits separate.</p>
+        </details>
         <div class="kt-buttons">
           <button type="button" id="kt-off">Stop sharing</button><button type="button" id="kt-on">Save choices</button>
         </div>
-        <details class="kt-about"><summary>Chat and data storage</summary>
-          <p id="kt-chat-details">Karim Jr shares questions and replies with Karim for 30 days and links them to the current shared visit by default. Karim can see any introduction on that visit. Before your first message, uncheck linking to share the chat separately, or uncheck sharing to keep it private. This browser remembers those choices when storage is available. Groq may process questions and recent context in either mode.</p>
-          <p>Use Delete chat before leaving to remove a saved conversation from the dashboard. Removing a visit doesn’t erase a saved chat. Firebase stores shared chats. Visits use Firebase or Upstash, depending on the site settings. Service providers may keep technical logs.</p>
+        <p id="kt-chat-details">Karim’s dashboard links your questions and Karim Jr’s replies to your visit by default. Your name appears only if you introduce yourself.</p>
+        <p>Changes apply to future activity. Private chats stay private. Start a new chat to change how it links to a visit.</p>
+        <button type="button" class="kt-text" id="jr-delete" hidden>Delete chat</button>
+        <details class="kt-about"><summary>Data storage and deletion</summary>
+          <p>Basic visits include time, country, device type, traffic source and entry page. Karim can see shared records in his dashboard for 30 days. Visit emails can include your approximate location, device and source and may stay in his inbox longer.</p>
+          <p>Groq may process questions and recent context to generate answers even when dashboard sharing is off. Firebase stores shared chats. Visits use Firebase or Upstash, depending on the site settings. Service providers may keep technical logs.</p>
+          <p>Use Delete chat before leaving to remove the open conversation. Removing a visit does not erase saved chats. Your browser remembers opt-outs when local storage is available.</p>
           <p>The full portfolio works with sharing off. For help, email <a href="mailto:karim.thabet@ieee.org">karim.thabet@ieee.org</a>.</p>
         </details>
         <button type="button" class="kt-text" id="kt-say">Introduce yourself to Karim</button>
