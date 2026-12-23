@@ -1,0 +1,161 @@
+/* The buttons use a portrait crop. Only the character in chat follows the pointer. */
+.art.junior-face{
+  display:block;position:relative;pointer-events:none;
+  background:url(assets/karim-jr.webp?v=chibi) 49% 40%/200% auto no-repeat;
+  border-radius:50%;filter:drop-shadow(0 3px 4px #10062540);
+}
+.art.junior-face:has(canvas){background-image:none}
+.art.junior-face canvas{border-radius:inherit;pointer-events:none}
+#ask .art.junior-face{
+  position:absolute;width:4rem;left:-.35rem;bottom:-.07rem;pointer-events:auto;
+  filter:drop-shadow(0 2px 5px #17092760) drop-shadow(0 0 6px #c3acff5e);
+}
+#ask.button{padding-left:3.94rem}
+.case-jr .art.junior-face{width:3.25rem}
+#jr-dock{display:none}
+#viewer[data-section=qa] .dialog-head{gap:.48rem;flex:none}
+#viewer[data-section=qa] #viewer-title{margin-right:auto;flex-direction:column;align-items:start;gap:.2rem}
+[data-section=qa] #jr-dock{
+  display:grid;flex:none;place-items:center;position:relative;
+  background:radial-gradient(ellipse closest-side,#a591ff4a,transparent);
+}
+[data-section=qa][data-greeting] #jr-dock{
+  width:1.85rem;height:1.85rem;margin-right:.2rem;background:none;color:var(--lav);
+}
+#jr-dock:empty::before,#jr-dock:empty::after{
+  content:"";position:absolute;bottom:4%;left:3%;width:76%;height:76%;
+  clip-path:polygon(50% 0,60% 26%,71% 39%,100% 50%,71% 60%,60% 72%,50% 100%,40% 72%,29% 60%,0 50%,29% 39%,40% 26%);
+  background:currentColor;
+}
+#jr-dock:empty::after{width:39%;height:39%;left:61%;top:0}
+#jr-avatar{
+  display:block;position:relative;isolation:isolate;flex:none;border-radius:40%;
+  width:auto;height:100%;aspect-ratio:.8;cursor:default;user-select:none;
+}
+#jr-avatar .art{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:0;
+  background-size:156.75% auto;background-position:49% 80%;
+  filter:drop-shadow(0 5px 7px #130c2945);
+}
+#jr-avatar::before{
+  content:"";position:absolute;bottom:2%;left:25%;width:47%;height:8%;
+  border-radius:100%;background:radial-gradient(ellipse,#120f3a65,transparent 70%);
+}
+@media(hover:hover){
+  #jr-avatar:hover .art{filter:drop-shadow(0 2px 8px #a080ff88)}
+}
+#viewer[data-section=qa]:not([data-greeting]) .dialog-head{padding:.24rem 1rem .24rem .45rem}
+#jr-dock #jr-avatar{height:clamp(4.9rem,12dvh,6.65rem)}
+#viewer[data-section=qa]:not([data-greeting]) #viewer-title::after{
+  content:"Portfolio assistant";color:var(--text);font:400 .89rem/1.25 "DM Sans",sans-serif;letter-spacing:0;
+}
+#viewer[data-section=qa][data-thinking] #viewer-title::after{content:"Thinking…";color:var(--lav)}
+#viewer[data-thinking] #jr-dock:not(:empty)::after{
+  content:"";position:absolute;right:-.26rem;top:.16rem;width:1.64rem;height:1.05rem;
+  border-radius:1rem 1rem 1rem .16rem;transform:rotate(7deg);pointer-events:none;
+  background:radial-gradient(circle at 25% 50%,#463275 1.65px,transparent 2px),
+    radial-gradient(circle at 50% 50%,#463275 1.65px,transparent 2px),
+    radial-gradient(circle at 75% 50%,#463275 1.65px,transparent 2px),#f0ecff;
+  box-shadow:0 2px 8px #10062f38,0 0 0 1px #7863c257;
+  animation:ponder 1.4s ease-in-out infinite alternate;
+}
+@keyframes ponder{to{transform:translate(1px,3px) rotate(-3deg)}}
+
+/* The opening scene borrows the same lake, light and stars as the homepage. */
+#viewer[data-section=qa] #viewer-body{height:auto;flex:1 1 0}
+#query{min-width:0}
+#query:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
+#chat-scroll{container-type:size;flex:1 1 0;min-height:0}
+#viewer[data-greeting] #chat-scroll{
+  display:flex;flex-direction:column;text-align:center;padding-top:0;
+  --lake:url(assets/night.webp);
+}
+[data-light] #viewer[data-greeting] #chat-scroll{--lake:url(assets/day.webp)}
+#viewer[data-greeting] #chat-scroll>*{flex:none}
+.hello-jr{margin-block:auto .97rem}
+#jr-stage{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  height:clamp(8rem,26dvh,14rem);height:clamp(8rem,49cqh,15rem);
+  margin:0 -1.12rem .24rem;isolation:isolate;
+}
+#jr-stage::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:var(--lake) center 68%/cover no-repeat;
+  mask-image:linear-gradient(to bottom,transparent,#000c 38%,#000a 75%,transparent);
+}
+#jr-stage::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 47% 62% at 50% 53%,#ada4ff8f,transparent);
+}
+[data-light] #jr-stage::after{background:radial-gradient(ellipse 42% 68%,#fff9,transparent)}
+.hello-jr h3{font-size:1.52rem}
+.hello-jr p{max-width:22rem;margin:.36rem auto 0;text-wrap:balance}
+#viewer[data-greeting] #suggestions{justify-content:center;margin-bottom:auto;padding-bottom:0}
+#viewer[data-greeting] #suggestions button{justify-content:center;text-align:center}
+#suggestions button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--lav) 20%,transparent)}
+.chatline.wait{display:flex;align-items:center;gap:.84rem;width:fit-content;color:var(--lav)}
+.chatline.wait::after{
+  content:"";display:block;flex:none;width:5px;height:5px;margin-right:9px;background:currentColor;
+  border-radius:50%;box-shadow:-8px 0,8px 0;animation:thinking-dots 1.2s infinite ease-in-out;
+}
+@keyframes thinking-dots{
+  0%,60%,100%{transform:translateY(0);box-shadow:-8px 0,8px 0}
+  15%{transform:translateY(0);box-shadow:-8px -4px,8px 0}
+  30%{transform:translateY(-4px);box-shadow:-8px 4px,8px 4px}
+  45%{transform:translateY(0);box-shadow:-8px 0,8px -4px}
+}
+@container (max-width:350px){
+  #viewer[data-greeting] #suggestions{display:grid;grid-template-columns:1fr 1fr}
+  #viewer[data-greeting] #suggestions button{text-wrap:balance}
+}
+@container (max-height:425px){
+  .hello-jr{margin-bottom:.65rem}
+  .hello-jr h3{font-size:1.28rem}
+  .hello-jr p{margin-top:.2rem;font-size:.94rem;line-height:1.35}
+  #jr-stage{height:clamp(5rem,40cqh,10rem)}
+}
+@container (max-height:340px){
+  .hello-jr p{display:none}
+}
+@container (max-height:260px){
+  .hello-jr h3{display:none}
+  #jr-stage{height:4.7rem}
+}
+@media(max-width:630px){
+  #ask.button{padding:0}
+  #ask .art.junior-face{width:3.83rem;left:calc(50% - 1.915rem);bottom:-.04rem}
+  #viewer[data-greeting] #suggestions{gap:.45rem}
+  #viewer[data-greeting] #suggestions button{padding-inline:.66rem}
+  #jr-stage{margin-inline:-1rem}
+  #jr-dock #jr-avatar{height:5.25rem}
+}
+@media(max-height:610px){
+  #viewer[data-section=qa] .dialog-head{padding-block:.32rem}
+  #jr-dock #jr-avatar{height:4.1rem}
+  #chat-top{padding-block:.28rem}
+}
+@media(max-height:480px){
+  #viewer[data-section=qa]{height:min(100dvh,var(--screen,100dvh));bottom:var(--kb,0)}
+  #viewer[data-section=qa] .dialog-head{padding-block:.1rem}
+  #viewer[data-section=qa] #viewer-title{font-size:1.2rem}
+  #jr-dock #jr-avatar{height:3.25rem}
+  #viewer[data-section=qa]:not([data-greeting]) #viewer-title::after{font-size:.78rem}
+  #question{padding-block:.34rem}
+  #chat-status{margin-top:.28rem}
+  #chat-top{padding-block:.05rem}
+  #chat-scroll,#match{padding-block:.5rem}
+}
+@media(max-height:480px) and (min-width:455px){
+  #viewer[data-greeting] #chat-scroll{flex-direction:row;gap:.45rem;padding-block:.36rem}
+  #viewer[data-greeting] .hello-jr{width:21%;margin-block:auto}
+  .hello-jr :is(h3,p),#messages:empty{display:none}
+  #jr-stage{height:clamp(4.5rem,80cqh,9.6rem);margin:0}
+  #jr-stage::before{display:none}
+  #viewer[data-greeting] #suggestions{
+    flex:1 1 0;display:grid;grid-template-columns:1fr 1fr;margin-block:auto;
+  }
+  #viewer[data-greeting] #suggestions button{padding:.32rem .5rem;text-wrap:balance}
+}
+@media(prefers-reduced-motion:reduce){
+  #viewer[data-thinking] #jr-dock::after,.chatline.wait::after{animation:none}
+}

@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karim Thabet | Software Engineering &amp; Applied AI</title>
+  <meta name="description" content="Karim Thabet, software engineering student in Sousse, Tunisia. I build full-stack software and AI systems. I lead teams and manage projects from planning to delivery.">
+  <meta name="theme-color" content="#090a14">
+  <meta property="og:title" content="Karim Thabet | Software Engineering &amp; Applied AI">
+  <meta property="og:description" content="Explore Karim Thabet’s work in software engineering, applied AI, team leadership and project management.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff" crossorigin href="fonts/display.woff">
+  <link rel="preload" as="font" type="font/woff" crossorigin href="fonts/body.woff">
+  <script>try { if (localStorage.getItem('kt-theme')==='day') document.documentElement.dataset.light='yes' } catch {}</script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="alpine.css">
+  <link rel="stylesheet" href="lake.css">
+  <link rel="stylesheet" href="karim-jr.css">
+  <link rel="stylesheet" href="portrait.css">
+  <link rel="preload" href="assets/portrait.webp?v=original" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/night.webp" as="image" fetchpriority="high">
+  <script defer src="work.js"></script>
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="models.js"></script>
+  <script defer src="portfolio.js"></script>
+  <script defer src="valley.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="mascot.js"></script>
+  <script defer src="question-guard.js"></script>
+  <script defer src="junior.js"></script>
+  <link rel="stylesheet" href="visit.css">
+  <script defer src="visit.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#projects">Skip to projects</a>
+  <svg class="sprites" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 2.5V15m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.3 1.18-3.1-.12-.3-.5-1.47.11-3.05 0 0 .96-.3 3.17 1.18a10.94 10.94 0 0 1 5.76 0c2.2-1.48 3.16-1.18 3.16-1.18.62 1.58.23 2.75.12 3.05.73.8 1.18 1.84 1.18 3.1 0 4.42-2.7 5.38-5.26 5.67.41.36.78 1.05.78 2.12v3.15c0 .31.2.67.79.56A11.5 11.5 0 0 0 12 .75Z"/></symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3.6 1.5h16.8a2.1 2.1 0 0 1 2.1 2.1v16.8a2.1 2.1 0 0 1-2.1 2.1H3.6a2.1 2.1 0 0 1-2.1-2.1V3.6a2.1 2.1 0 0 1 2.1-2.1ZM8.1 6.35a1.79 1.79 0 1 1-3.58 0 1.79 1.79 0 1 1 3.58 0ZM4.8 9h3.07v10.1H4.8zm5 0h2.98v1.4c.49-.85 1.52-1.68 3.04-1.68 3.22 0 3.89 2.12 3.89 4.85v5.53h-3.12v-4.91c0-1.17-.02-2.7-1.66-2.7-1.64 0-2 1.3-2 2.61v5H9.8Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect width="13" height="13" x="8" y="8" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M10 8.5v7l6-3.5Z"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9ZM20 1v6m-3-3h6M19 17v5m-2.5-2.5h5"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></symbol>
+    <symbol id="signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.36 6.36 0 0 0 0 9m9-9a6.36 6.36 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15m15-15a10.6 10.6 0 0 1 0 15"/></symbol>
+    <symbol id="chip" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3m6-3v3m6 5h2m-2 6h2M9 20v3m6-3v3M1 9h3m-3 6h3"/></symbol>
+
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8.8 6v12m6.4-12v12" stroke-width="3"/></symbol>
+    <symbol id="resume" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" stroke-width="2"/></symbol>
+    <symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M5 12.5c-6.7 6.4-2.9 8.3 7.5 3S26 3.1 17 7.1"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 0 7"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 28"><rect x="4" y="1" width="16" height="25" rx="8"/><path d="M12 7v4"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12M12 2v20m4-15v10m4-8v6"/></symbol>
+  </svg>
+  <div class="universe" aria-hidden="true">
+    <div id="vista"><div class="mountains night"></div><div class="mountains day">
+      <span class="panorama meadow"></span><span class="panorama studio"></span>
+      <span class="panorama cascade"></span><span class="panorama campus"></span>
+      <span class="panorama coast"></span><span class="panorama sunset"></span>
+    </div></div>
+    <div class="veil"></div><canvas id="space"></canvas><div class="vignette"></div>
+  </div>
+  <header class="bar">
+    <a href="#home" class="logo" aria-label="Karim Thabet, home"><img width="54" height="37" src="assets/mark.svg" alt=""></a>
+    <nav id="nav" aria-label="Portfolio">
+      <a href="#home">Home</a><button id="about-nav" aria-haspopup="dialog">About</button><a href="#projects">Projects</a>
+      <a href="#experience">Experience</a><a href="#skills">Skills</a>
+      <a href="#education">Education</a><a href="#ieee">IEEE</a>
+    </nav>
+    <div class="row head-actions">
+      <button id="lamp" type="button" aria-pressed="false" aria-label="Switch to light mode" title="Switch to light mode">
+ <svg viewBox="0 0 68 128" fill="none" aria-hidden="true">
+  <defs>
+   <linearGradient id="brass"><stop stop-color="#90624a"/><stop offset=".25" stop-color="#ffd091"/><stop offset=".55" stop-color="#ffedb9"/><stop offset=".9" stop-color="#a5683a"/><stop offset="1" stop-color="#ffde9f"/></linearGradient>
+   <linearGradient id="shell" x1=".12" y1=".25" x2=".77" y2="1"><stop stop-color="#c3b0ff"/><stop offset=".28" stop-color="#8879cd"/><stop offset=".7" stop-color="#4a4287"/><stop offset="1" stop-color="#262554"/></linearGradient>
+   <linearGradient id="lit" x1=".1" y1="0" x2=".62" y2=".9"><stop stop-color="#fffac1"/><stop offset="1" stop-color="#ffc378"/></linearGradient>
+  </defs>
+  <path d="M34 -5V47" stroke="currentColor" stroke-width="1.6"/>
+  <path d="M34 -4V45" stroke="#efdfce" stroke-opacity=".54" stroke-width=".72"/>
+  <path d="M51 81V109" stroke="#e9b16a" stroke-width="1.7"/><circle cx="51" cy="110" r="3.2" fill="url(#brass)"/>
+  <path d="M26 57V50q0-8 8-8t8 8v7" fill="url(#brass)"/><path d="M23 55q0-5 11-5t11 5v6H23Z" fill="url(#shell)"/>
+  <path d="M4 81q4-8 9-11c6-6 6-15 11-15h20c5 0 5 9 11 15q5 3 9 11" fill="url(#shell)" stroke="#d5ccff" stroke-width=".8"/>
+  <path d="M16 76q8-7 11-18h3q-2 11-8 17" fill="white" fill-opacity=".29"/>
+  <ellipse cx="34" cy="81" rx="30" ry="6" fill="#51407d" stroke="url(#brass)" stroke-width="1.5"/>
+  <ellipse class="pool" cx="34" cy="81" rx="28" ry="5" fill="#ffb859"/>
+  <path class="bulb" d="M23 81h22c0 16-22 16-22 0" fill="url(#lit)"/>
+  <path d="M4 81q30-10 60 0" stroke="url(#brass)" stroke-linecap="round" stroke-width="2.4"/>
+ </svg>
+</button>
+
+      <a class="button small glass" href="#contact"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Contact me</a>
+      <button id="menu-toggle" class="round" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><svg class="icon"><use href="#menu"/></svg></button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="scene" id="home" aria-labelledby="name">
+      <div class="stage center-stage">
+        <div class="hero">
+          <button class="portrait" type="button" id="bio" aria-label="Read about Karim" aria-haspopup="dialog">
+            <svg class="sky-lines" aria-hidden="true" viewBox="0 0 931 1024" fill="none">
+              <defs>
+                <!-- Hand-traced coordinates of the original 1862 × 2048 photo. -->
+                <clipPath id="karim-silhouette" clipPathUnits="objectBoundingBox">
+                  <path transform="scale(.00053705693 .00048828125)" d="
+                    M696 343 Q691 306 706 253 C725 188 736 146 779 114
+                    C832 79 893 50 952 54 Q1006 55 1054 82
+                    C1112 107 1160 172 1182 229 Q1205 294 1177 398 L1161 438
+                    Q1196 410 1186 446 L1169 499 Q1158 539 1144 555
+                    Q1136 593 1100 584 L1080 658 Q1074 669 1051 701
+                    Q1040 733 1042 801 L1068 812 Q1101 813 1120 848
+                    Q1142 878 1235 919 Q1273 925 1318 968 Q1365 972 1390 993
+                    Q1435 983 1458 1034 L1493 1066 Q1504 1083 1529 1089
+                    Q1554 1098 1550 1127 Q1558 1140 1555 1164 Q1581 1210 1564 1243
+                    Q1577 1302 1573 1346 Q1572 1364 1595 1384 Q1604 1398 1606 1435
+                    Q1614 1472 1622 1513 Q1639 1550 1640 1603 Q1655 1647 1641 1683
+                    Q1662 1713 1657 1731 L1627 1849 Q1601 1956 1569 1970
+                    Q1551 1989 1466 1974 L1365 1971 L1368 2048 H248 L260 1989
+                    Q182 1984 167 1929 Q136 1886 112 1833 Q100 1795 133 1744
+                    Q99 1669 117 1600 Q106 1561 114 1522 Q95 1472 126 1384
+                    Q139 1338 151 1304 Q119 1259 143 1183 Q134 1147 161 1084
+                    C167 1021 230 942 298 919 Q383 896 468 855 Q535 820 575 809
+                    L618 794 Q624 768 647 779 L676 790 Q689 785 698 762
+                    Q719 686 723 624 Q698 590 716 496 Q672 516 666 480
+                    Q651 406 657 372 Q665 311 696 343Z"/>
+                </clipPath>
+                <linearGradient id="northern-light" x1="0" y1=".7" x2="1" y2=".35">
+                  <stop stop-color="var(--ice)" stop-opacity="0"/>
+                  <stop offset=".19" stop-color="var(--ice)"/>
+                  <stop offset=".54" stop-color="var(--violet)"/>
+                  <stop offset=".79" stop-color="var(--peach)"/>
+                  <stop offset="1" stop-color="var(--violet)" stop-opacity="0"/>
+                </linearGradient>
+                <path id="flare-star" d="M0-24 Q2-2 17 0 Q2 2 0 24 Q-2 2-17 0 Q-2-2 0-24" fill="currentColor"/>
+              </defs>
+              <g class="distant-light" stroke="url(#northern-light)">
+                <path d="M-90 759 C100 415 677 440 983 69" stroke-width="23" class="haze"/>
+                <path d="M-90 759 C100 415 677 440 983 69" stroke-width="2.4"/>
+                <path d="M-90 793 C77 418 684 454 975 32" opacity=".52" stroke-width="1.4"/>
+                <path d="M-90 746 C125 383 680 484 1005 90" opacity=".55"/>
+              </g>
+              <g class="stars">
+                <use href="#flare-star" transform="translate(222 260) scale(.95)"/>
+                <use href="#flare-star" transform="translate(189 298) scale(.37)"/>
+                <use href="#flare-star" transform="translate(711 159) scale(.46)"/>
+                <use href="#flare-star" transform="translate(811 421) scale(.77)"/>
+              </g>
+            </svg>
+            <span class="profile-light">
+              <span class="profile-cut">
+                <img class="photo" width="1862" height="2048" src="assets/portrait.webp?v=original" alt="Karim Thabet" fetchpriority="high">
+              </span>
+            </span>
+            <svg class="near-light" aria-hidden="true" viewBox="0 0 931 1024" fill="none">
+              <g stroke="url(#northern-light)">
+                <path id="light-ridge" d="M-111 719 C108 1015 765 852 1029 522"/>
+                <use href="#light-ridge" stroke-width="34" class="haze"/>
+                <use href="#light-ridge" stroke-width="9" class="glow"/>
+                <use href="#light-ridge" stroke-width="2.7"/>
+                <path d="M-101 779 C176 1004 696 854 1015 493" stroke-width="1.6" opacity=".68"/>
+                <path d="M-134 655 C97 1002 763 917 1035 486" stroke-width="1.5" opacity=".78"/>
+                <path d="M-97 747 C56 963 807 873 1010 552" opacity=".62"/>
+              </g>
+              <use class="starlight" href="#flare-star" transform="translate(740 741) scale(.87)"/>
+            </svg>
+            <span class="photo-hint">About me</span>
+          </button>
+          <div class="hero-copy">
+            <h1 id="name">Karim <span>Thabet</span></h1>
+            <div class="roles"><span>Software Engineering Student</span><i aria-hidden="true"></i><span>Applied AI Developer</span></div>
+            <p class="story">I build full-stack software and AI systems. <span>I lead teams and manage projects from planning to delivery.</span></p>
+            <div class="actions">
+              <a href="#projects" class="button primary"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg>Explore projects</a>
+              <a href="Karim-Thabet-CV.pdf" class="button glass" download><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Download CV</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="scene" id="projects" aria-labelledby="project-title">
+      <div class="stage project-stage">
+        <div class="collection">
+          <div class="project-head">
+            <h2 id="project-title">Projects</h2>
+            <button class="button small glass" id="open-index"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg>All 9 projects</button>
+          </div>
+          <div class="showcase" role="region" aria-label="Project gallery" aria-roledescription="carousel">
+            <div id="belt"></div>
+            <div class="switcher">
+              <button id="prev-work">Previous</button><div id="position"></div><button id="next-work">Next</button>
+            </div>
+            <span id="project-status" class="sr" aria-live="polite"></span>
+          </div>
+          <noscript>
+            <p>Oued Sentinel, AquaSphere, MotoGuard and ARCO cover flood monitoring, fish farming, industrial maintenance and music transcription. Read my <a href="Karim-Thabet-CV.pdf">CV</a> for project details or visit <a href="https://github.com/Karim1412">GitHub</a>.</p>
+          </noscript>
+        </div>
+      </div>
+    </section>
+    <section class="scene" id="experience" aria-labelledby="experience-title">
+      <div class="stage paired">
+        <div class="scene-title"><span class="art laptop" aria-hidden="true"></span>
+          <div class="eyebrow">Professional internships</div>
+          <h2 id="experience-title">Experience</h2>
+          <a class="plain" href="Karim-Thabet-CV.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>View CV</a>
+        </div>
+        <div class="record" id="jobs" role="group" aria-label="Internships"></div>
+      </div>
+    </section>
+    <section class="scene" id="skills" aria-labelledby="skills-title">
+      <div class="stage skill-stage">
+        <div class="skill-visual">
+          <h2 id="skills-title">Skills</h2>
+          <div class="skill-orbit">
+            <div class="core" aria-hidden="true"><svg class="icon"><use href="#chip"/></svg></div>
+            <div id="disciplines" aria-label="Select a skill area" role="group"></div>
+          </div>
+        </div>
+        <div class="skill-info glass" id="skill-info" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="scene" id="education" aria-labelledby="education-title">
+      <div class="stage paired">
+        <div class="scene-title"><span class="art books" aria-hidden="true"></span>
+          <div class="eyebrow">Academic background</div>
+          <h2 id="education-title">Education</h2>
+          <button class="plain" data-cert><svg class="icon" aria-hidden="true"><use href="#stack"/></svg>Certifications &amp; training</button>
+        </div>
+        <div class="record academic">
+          <article><span class="date">2024 – Present</span><h3>EPI Digital School</h3><strong>Software Engineering Degree Program</strong><p>Software architecture, full-stack development, artificial intelligence and cloud computing.</p></article>
+          <article><span class="date">2022 – 2024</span><h3>ISIMS, Sfax</h3><strong>Integrated Preparatory Program</strong><p>I studied mathematics, algorithms and computer science at the Higher Institute of Computer Science and Multimedia.</p></article>
+          <article><span class="date">2022</span><h3>Saïd Boubaker High School</h3><strong>Mathematics Baccalaureate with honors · Moknine</strong></article>
+        </div>
+      </div>
+    </section>
+    <section class="scene" id="ieee" aria-labelledby="ieee-title">
+      <div class="stage paired">
+        <div class="scene-title"><img class="ieee-logo" width="233" height="131" src="assets/ieee.svg" alt="IEEE">
+          <div class="eyebrow">Leadership &amp; community</div>
+          <h2 id="ieee-title">IEEE journey</h2>
+          <p class="ieee-awards">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h12v5c0 5-3 7-6 7s-6-2-6-7zM6 5H2v1c0 4 2 6 5 6M18 5h4v1c0 4-2 6-5 6M12 15v3m-4 3 1-3h6l1 3H8z"/>
+              <path fill="currentColor" stroke="none" d="m12 5 1 2 2.2.3-1.6 1.6.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.6L11 7z"/>
+            </svg>
+            <span>I’ve won multiple IEEE competitions and received several awards.</span>
+          </p>
+        </div>
+        <div class="record community">
+          <div class="impact">
+            <div><b>50+</b><span>Events organized</span></div>
+            <div><b>600+</b><span>Students reached</span></div>
+          </div>
+          <article><span class="date">2026 – Present</span><h3>Chair · IEEE EPI</h3><p>I lead our student branch, coordinate teams and organize technical events and innovation challenges. I also represented Tunisia at an international congress in Poland.</p></article>
+          <article><span class="date">2024 – 2025</span><h3>Vice Chair · IEEE EPI</h3><p>I helped organize hackathons and sessions with industry professionals. In 2025, I served as an ambassador for the TSYP 13 congress.</p></article>
+          <article><span class="date">2023 – 2024</span><h3>Media Lead · IEEE ISIMS</h3><p>I managed digital communications and created visual content for branch activities.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="scene" id="contact" aria-labelledby="contact-title">
+      <div class="stage center-stage">
+        <div class="contact-box">
+          <span class="contact-portrait"><img src="assets/portrait.webp?v=original" alt="Karim Thabet"></span><div class="eyebrow">Sousse, Tunisia</div>
+          <h2 id="contact-title">Get in touch</h2>
+          <p>Have a project or role in mind? I’d love to hear about it.</p>
+          <div class="address-row"><a class="address" href="mailto:karim.thabet@ieee.org">karim.thabet@ieee.org</a>
+            <button class="round" id="copy-email" aria-label="Copy email address" title="Copy email address"><svg class="icon"><use href="#copy"/></svg></button>
+          </div>
+          <div id="copied" role="status"></div>
+          <div class="actions">
+            <button class="button primary" id="write"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Write an email</button>
+            <a class="button glass" href="Karim-Thabet-CV.pdf" download><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Download CV</a>
+          </div>
+          <div class="network"><button id="kt-intro" aria-haspopup="dialog">Introduce yourself</button><a href="https://github.com/Karim1412" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/thabet-karim-04b8b9345" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <aside id="rail" aria-label="Chapter navigation"></aside>
+  <footer class="hud">
+    <div class="socials">
+      <a href="https://github.com/Karim1412" title="GitHub" aria-label="Karim on GitHub" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#github"/></svg></a>
+      <a href="https://www.linkedin.com/in/thabet-karim-04b8b9345" title="LinkedIn" aria-label="Karim on LinkedIn" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#linkedin"/></svg></a>
+      <span class="place"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>Sousse, Tunisia</span>
+    </div>
+    <button id="advance" aria-label="Go to next section"><svg class="icon" aria-hidden="true"><use href="#mouse"/></svg><span>Scroll to explore</span></button>
+    <div class="tools">
+      <button id="kt-settings" class="round" aria-label="Visit privacy and introductions" title="Visit privacy and introductions" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v5c0 5.5 3.6 9 8.5 11.5 4.9-2.5 8.5-6 8.5-11.5v-5z"/><path d="m8.5 12 2.4 2.4 4.9-5"/></svg></button>
+      <button class="round" id="motion" aria-label="Pause motion" title="Pause motion"><svg class="icon"><use href="#pause"/></svg></button>
+      <button class="button small glass" id="ask" aria-label="Ask Karim Jr" aria-haspopup="dialog" title="Ask Karim Jr"><span class="art junior-face" aria-hidden="true"></span><span class="ask-label">Ask Karim Jr</span></button>
+    </div>
+  </footer>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="window">
+      <div class="dialog-head">
+        <span id="jr-dock"></span>
+        <h2 id="viewer-title">Portfolio</h2>
+        <button id="dismiss" class="round" aria-label="Close dialog"><svg class="icon"><use href="#close"/></svg></button>
+      </div>
+      <div id="viewer-body">
+        <section id="catalog" hidden>
+          <div class="filters" aria-label="Filter projects" role="group">
+            <button data-filter="all" aria-pressed="true">All</button><button data-filter="ai" aria-pressed="false">AI &amp; ML</button>
+            <button data-filter="web" aria-pressed="false">Web</button><button data-filter="demo" aria-pressed="false">With demos</button>
+          </div>
+          <div id="entries"></div>
+        </section>
+        <section id="study" hidden></section>
+        <section id="internship" hidden></section>
+        <section id="meet" hidden>
+          <div class="about-frame"><img class="full-portrait" src="assets/portrait.webp?v=original" alt="Karim Thabet"></div>
+          <div class="about-copy">
+          <div class="eyebrow">Sousse, Tunisia</div><h3>Software engineering &amp; applied AI</h3>
+          <p>I’m Karim, a software engineering student at EPI Digital School in Sousse. I design APIs and build full-stack applications that use computer vision and generative AI.</p>
+          <p>I love solving problems that make me rethink my first approach. When a model makes an unexpected prediction, I trace it back through the data and code, testing one assumption at a time.</p>
+          <p>As Chair of the IEEE EPI Student Branch, I lead teams and manage technical projects. I’m ambitious, curious, and always eager to take on a challenge that stretches my skills.</p>
+          <div class="actions"><a class="button primary" href="#experience">My experience</a><a class="button glass" href="#projects">My projects</a></div>
+          </div>
+        </section>
+        <section id="courses" hidden>
+<ul>
+          <li><b>Microsoft</b>Azure Fundamentals</li>
+          <li><b>NVIDIA</b>Building LLM Applications with Prompt Engineering</li>
+          <li><b>NVIDIA</b>Fundamentals of Deep Learning</li>
+          <li><b>Cisco</b>CCNA 1 · Introduction to Networks</li>
+          <li><b>Cisco</b>CCNA 2 · Switching, Routing, and Wireless Essentials</li>
+          <li><b>Cisco</b>Introduction to Cybersecurity</li>
+        </ul></section>
+        <section id="qa" hidden>
+  <div id="chat-top">
+    <div class="jr-tabs" role="group" aria-label="Karim Jr tools">
+      <button id="ask-tab" aria-pressed="true">Chat</button><button id="fit-tab" aria-pressed="false">Match a role</button>
+    </div>
+    <button id="clear-chat" class="plain"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Reset</button>
+  </div>
+  <div id="chat-scroll">
+    <div class="hello-jr">
+      <div id="jr-stage">
+        <div id="jr-avatar" aria-hidden="true">
+          <span class="art junior-face"></span>
+        </div>
+      </div>
+      <h3>Hi, I’m Karim Jr.</h3>
+      <p>Ask me about Karim’s projects, experience or how his skills fit your team.</p>
+    </div>
+    <div id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div id="suggestions" aria-label="Suggested questions"></div>
+  </div>
+  <form id="question">
+    <div id="kt-chat-controls">
+      <label for="kt-chat-share"><input id="kt-chat-share" type="checkbox">Share new questions with Karim (kept up to 30 days)</label>
+      <button type="button" id="kt-chat-delete" hidden>Delete shared</button>
+    </div>
+    <small id="kt-chat-note" role="status" hidden></small>
+    <label class="sr" for="query">Your question about Karim</label>
+    <div class="queryline"><textarea rows="1" maxlength="600" required placeholder="Ask about Karim’s work…" id="query"></textarea><button class="button primary" id="send-jr">Send</button></div>
+    <p id="chat-status" aria-live="polite">Searching this portfolio</p>
+  </form>
+  <form id="match" hidden>
+   <h3>How does Karim fit your role?</h3><p>Choose an area or paste the skills you need. I’ll find examples from Karim’s projects and experience.</p>
+   <div id="role-picks"><button type="button">Applied AI</button><button type="button">Full stack</button><button type="button">Soft skills</button></div>
+   <label class="sr" for="skills-query">Role or skills</label>
+   <textarea id="skills-query" rows="3" maxlength="2500" required placeholder="For example, React, Python, FastAPI and document retrieval"></textarea>
+   <div class="match-row"><button class="button primary">Find matches</button><small>Matched on this device</small></div>
+   <div id="matches" aria-live="polite"></div>
+  </form>
+ </section>
+        <form id="draft" hidden>
+          <p>Prepare a message for <a href="mailto:karim.thabet@ieee.org">karim.thabet@ieee.org</a>. Your email app will open for you to review and send it.</p>
+          <label for="subject">Subject</label><input type="text" id="subject" maxlength="110" required>
+          <label for="message">Message</label><textarea id="message" rows="5" maxlength="1600" required></textarea>
+          <div class="draft-actions"><button class="button primary"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Open email app</button><button type="button" class="button glass" id="draft-copy">Copy message</button></div>
+          <div role="status" id="draft-info"></div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <aside id="kt-banner" aria-label="Optional visit sharing" hidden>
+    <div><strong>Share this visit with Karim?</strong>
+      <p>Share your city estimate, device, source and activity here, with an email alert. <button type="button" id="kt-details">Details</button></p>
+      <label class="kt-memory"><input type="checkbox" id="kt-remember">Remember this browser and link visits for 30 days</label>
+    </div>
+    <div class="kt-buttons"><button id="kt-no" type="button">No thanks</button><button id="kt-yes" type="button">Allow</button></div>
+  </aside>
+  <dialog id="kt-privacy" aria-labelledby="kt-heading">
+    <div class="kt-pop">
+      <button type="button" id="kt-close" aria-label="Close dialog">×</button>
+      <h2 id="kt-heading">Visit privacy</h2>
+      <section id="kt-info">
+        <p>With your permission, Karim gets an email when you visit. The alert includes the time, approximate city and country, browser, device, referring website and entry page. These details may be inaccurate.</p>
+        <p>The private dashboard also shows the approximate time zone, browser language, screen size category, tagged link, visible time and actions on this site. Upstash records expire after 30 days. Email alerts via Resend can remain in Karim’s inbox.</p>
+        <p>Sharing applies to this tab. “Remember” also allows future visits in this browser for 30 days, linked by a random ID on this site. A shared browser may link visits by different people.</p>
+        <p>Karim sees question text only if you enable it in chat. Closing the chat turns question sharing off. The last 30 shared questions per session are kept for up to 30 days. When sharing visits, these may be linked with your introduction and visits. You can also share just your questions. The dashboard never collects other browsing history, drafts or role descriptions.</p>
+        <p>The full site works with sharing off. Use the shield to change your choice or email <a href="mailto:karim.thabet@ieee.org">karim.thabet@ieee.org</a>. Providers may keep separate technical logs.</p>
+        <label class="kt-memory"><input type="checkbox" id="kt-remember-more">Remember this browser and link visits for 30 days</label>
+        <div class="kt-buttons">
+          <button type="button" id="kt-off">No thanks</button><button type="button" id="kt-on">Allow sharing</button>
+        </div>
+        <button type="button" class="kt-text" id="kt-say">Introduce yourself to Karim</button>
+      </section>
+      <form id="kt-form" hidden>
+        <p>Leave a name and optionally a way to reach you. You can do this even with visit sharing turned off.</p>
+        <label>Name<input required name="name" autocomplete="name" minlength="2" maxlength="72"></label>
+        <label>Work email <span>optional</span><input type="email" name="email" autocomplete="email" maxlength="160"></label>
+        <div class="kt-pair"><label>Company <span>optional</span><input name="company" maxlength="80" autocomplete="organization"></label><label>Role <span>optional</span><input name="role" maxlength="65" autocomplete="organization-title"></label></div>
+        <label>LinkedIn profile <span>optional</span><input type="url" name="linkedin" maxlength="150" placeholder="https://www.linkedin.com/in/…"></label>
+        <label class="kt-check"><input type="checkbox" name="permission" required><small id="kt-permission"></small></label>
+        <div class="kt-buttons"><button type="button" id="kt-cancel">Cancel</button><button id="kt-submit">Send to Karim</button></div>
+      </form>
+      <p role="status" id="kt-result"></p>
+      <button type="button" class="kt-text" id="kt-delete" hidden>Remove this tab’s recent records and linked browser visits</button>
+    </div>
+  </dialog>
+</body>
+</html>
