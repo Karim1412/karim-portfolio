@@ -13,3 +13,7 @@
  #viewer[data-section=qa] #question[data-sharing]{max-height:calc(100dvh - 150px);overflow:auto}
 }
 #question #send-jr:hover{transform:none}
+
+#messages .chatline pre{margin:.55rem 0;padding:.7rem .8rem;max-width:100%;border-radius:12px;background:var(--lift);color:var(--ink);font: .88rem/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+#messages .chatline[dir=auto]:dir(rtl){text-align:right}
+#messages .chatline small,.citations{direction:ltr;text-align:left}

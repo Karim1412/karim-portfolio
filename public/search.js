@@ -48,7 +48,10 @@ const juniorIndex = (() => {
  add('stack','Skills','skills','skills stack technologies programming frameworks tools languages frameworks packages front end backend','Karim uses React, Next.js and Angular for interfaces, Flask, FastAPI and ASP.NET for web services, and Python for applied AI. His data tools include Pandas, SQL, MongoDB and Supabase. At IEEE EPI he leads student teams and organizes events.','Karim utilise React, Next.js et Angular pour les interfaces, Flask, FastAPI et ASP.NET pour les services web et Python pour l’IA appliquée. À IEEE EPI, il coordonne des équipes et organise des événements.',skills.map(s=>s[0]+' '+s[1]+' '+s[2]+' '+s[3].join(' ')).join('. '));
  add('projects','All projects','catalog','portfolio projects list examples browse collection','Start with Oued Sentinel for flood monitoring, AquaSphere for fish farm management, MotoGuard for predictive maintenance and ARCO for violin transcription. The gallery includes nine projects.','Le portfolio présente neuf projets, à commencer par Oued Sentinel pour la surveillance des crues, AquaSphere pour la pisciculture, MotoGuard pour la maintenance prédictive et ARCO pour la transcription musicale.',work.map(x=>x.name+' ('+x.area+')').join(', '));
  add('demos','View demos','demo','demo demonstration videos watch playable try','QuizCraft, AI Battle and Jewelry Storefront include videos. Beat the Panda is playable with a camera. The three 3D models are concept illustrations.','QuizCraft, AI Battle et Jewelry Storefront proposent des vidéos. Beat the Panda se joue avec une caméra. Les trois modèles 3D sont illustratifs.');
- add('guide','Explore the site','home','navigation platform guide website lamp theme light dark mode motion pause chapters swipe chatbot junior jr','Use the hanging lamp to switch between day and night. Scroll, swipe up or choose a section in the menu. In Projects, swipe sideways or select All 9 projects. The pause button stops background motion.','La lampe change le thème. Faites défiler ou utilisez le menu pour changer de section. Balayez horizontalement pour passer d’un projet à l’autre.','Karim Jr is a portfolio assistant. Chat retrieves information from this site. When configured, Groq generates an answer from retrieved passages. Match a role identifies matching skills locally. The site uses Three.js.');
+ add('guide','Explore the site','home','navigation platform guide website lamp theme light dark mode motion pause chapters swipe chatbot junior jr','Use the hanging lamp to switch between day and night. Scroll, swipe up or choose a section in the menu. In Projects, swipe sideways or select All 9 projects. The pause button stops background motion.','La lampe change le thème. Faites défiler ou utilisez le menu pour changer de section. Balayez horizontalement pour passer d’un projet à l’autre.','Karim Jr is a portfolio assistant. Karim Jr retrieves public portfolio material and uses Groq for broader questions when connected. It has no live web access. Match a role identifies matching skills locally. The site uses Three.js.');
+ add('privacy','Privacy','privacy','privacy data settings chats sharing',
+   'By default, Karim can review activity and linked chats for 30 days. The Privacy link lets you stop sharing, adjust visit settings or delete the current chat. Groq may process questions and recent context to generate replies even if sharing is off.',
+   'Par défaut, Karim peut consulter les visites et les conversations associées pendant 30 jours. Le lien Privacy permet de désactiver le partage ou de supprimer la conversation en cours. Groq peut traiter les questions et le contexte récent pour répondre, même si le partage est désactivé.');
  const byId=Object.fromEntries(docs.map(d=>[d.id,d]));
  const fold=v=>String(v).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
    .replace(/\bfull[ -]?stack\b/g,'fullstack').replace(/\bfront[ -]?end\b/g,'frontend').replace(/\bback[ -]?end\b/g,'backend')
@@ -79,7 +82,7 @@ const juniorIndex = (() => {
  const frTest=q=>/\b(quels?|quelle[s]?|quels|est|sur|des|les|son|ses|avec|sont|sais|parle|etudie|moi|bonjour|salut|dans|pour|utilise|projets?|competences|montre|comment|stages?|travail|avez|vous|chez|formation|peux|donne|fait|qui|quoi|de|du|une|ses|combien|a t il|habite|obtenir|etudes|ou est|etait|experiences|comment|son|toi)\b/.test(foldBase(q));
  const foldBase=v=>v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ');
  const aliases={quiz:/\b(quizcraft|quiz|teacher)\b/,motoguard:/\b(motoguard|motor|motors|jumeau|twin)\b/,oued:/\b(oued|sentinel|raqib|markaz|mqtt|lora|flood|floods)\b/,aquasphere:/\b(aquasphere|fish|pisciculture|aquaculture)\b/,arco:/\b(arco|violon|violin)\b/,battle:/\b(ai battle|debate|debat|gemini)\b/,scizor:/\b(scizor|panda|rps|gesture|gestures|mediapipe)\b/,football:/\b(football|soccer)\b/,bijoux:/\b(ecommerce|bijoux|jewelry|storefront)\b/,pura:/\bpura\b/,cortex:/\bcortex\b/,hospital:/\b(hospital|hopital|bourguiba)\b/,accord:/\baccord\b/};
- const named={cv:/\bcv\b/,contact:/\b(contact|email|mail|linkedin|reach|location|based|live[sd]? in|sousse|located|habite|ville)\b/,courses:/\b(certifications|courses|training|nvidia|ccna|azure|cisco)\b/,lead:/\b(ieee|awards?|prizes?|competitions?|won|prix|concours|recompenses?|distinctions?|remporte|poland|pologne|events|leadership|chair|tsyp|organized|organise|volunteer)\b/,school:/\b(education|school|degree|university|isims|baccalaureate|academic|university|graduate|ecole|diplome|epi digital)\b/,guide:/\b(lamp|lampe|theme|navigation|scroll|swipe|dark mode|light mode|karim jr|junior|this site|this website|portfolio built|switch|naviguer|which pages|change themes|day mode|night mode)\b/,demos:/\bdemo\b/,github:/\b(github|repos|repository|repositories|source code|repo)\b/};
+ const named={cv:/\bcv\b/,contact:/\b(contact|email|mail|linkedin|reach|location|based|live[sd]? in|sousse|located|habite|ville)\b/,courses:/\b(certifications|courses|training|nvidia|ccna|azure|cisco)\b/,lead:/\b(ieee|awards?|prizes?|competitions?|won|prix|concours|recompenses?|distinctions?|remporte|poland|pologne|events|leadership|chair|tsyp|organized|organise|volunteer)\b/,school:/\b(education|school|degree|university|isims|baccalaureate|academic|scolaire|academique|universitaire|universite|graduate|ecole|diplome|epi digital)\b/,guide:/\b(lamp|lampe|theme|navigation|scroll|swipe|dark mode|light mode|karim jr|junior|this site|this website|portfolio built|switch|naviguer|which pages|change themes|day mode|night mode)\b/,demos:/\bdemo\b/,github:/\b(github|repos|repository|repositories|source code|repo)\b/};
  const subjects=[
   [/\b(computer vision|vision|opencv|images|image recognition|cnn)\b/,['aquasphere','scizor']],
   [/\b(rag|retrieval|generative|llm|chatbot|documents)\b/,['pura','aquasphere','battle']],
@@ -93,20 +96,18 @@ const juniorIndex = (() => {
   [/\b(ai|artificial intelligence)\b/,['pura','aquasphere','motoguard']]
  ];
  const say=d=>d.brief.replaceAll('I built','Karim built').replaceAll('I developed','Karim developed').replaceAll('I used','Karim used').replaceAll('I set up','Karim set up');
- function lookup(q,previous=[]){
+ function retrieve(q,previous=[]){
    const s=fold(q), keys=uniq(tokens(q)),fr=frTest(q)||(!/[a-z]{3}/i.test(q)&&frTest(previous.at(-1)||''));
    const local=(a,b)=>fr?b:a;
    const result=(ids,text,allow=true)=>{
      const chosen=uniq(ids).map(id=>byId[id]).filter(Boolean).slice(0,5);
      return {text,sources:chosen.slice(0,3).map(d=>d.id),excerpts:chosen.map(d=>({id:d.id,title:d.label,text:d.brief+' '+d.content})),fr,allow};
    };
-   if(/\b(password|secret|api key|keys|mot de passe|salary|salaire|private address|home address|availability|disponibilite|birthday|date of birth|phone number|numero de telephone|age|how old|married|gpa|accuracy|precision|f1 score|results in percent|national id|spoken languages|languages does (he|karim) speak|speaks (french|english)|fluent|marital status|birth date)\b/.test(s))return result(['contact'],local('I can only confirm what Karim has shared in his portfolio. Please ask him directly about that.','Cette information ne figure pas dans le portfolio. Vous pouvez poser la question à Karim.'),false);
-   if(/^(hi|hello|hey|thanks|thank you|bonjour|salut|merci|hi there)$/.test(s))return result(['intro','projects'],local('Hi! I’m Karim Jr. I can find a project, explain Karim’s role or point you to his CV.','Bonjour, je suis Karim Jr. Je peux vous présenter les projets de Karim, son expérience et son CV.'),false);
    if(/\b(email|e mail|mail address|adresse mail|courriel)\b/.test(s)&&!/\b(draft|write|rewrite|rediger|ecrire)\b/.test(s))return result(['contact'],local(byId.contact.brief,byId.contact.fr),false);
    const direct=Object.keys(aliases).filter(k=>aliases[k].test(s));
    if(/\biot\b/.test(s)){
      const examples=direct.includes('oued')?['oued','motoguard']:['motoguard','oued'];
-     return result(examples,local('Karim specializes in software and applied AI. He does not list IoT as a skill. On MotoGuard, he built the AI model, digital twin and monitoring platform. For Oued Sentinel, he developed the model that turns sensor readings into equipment commands.','Karim se spécialise en génie logiciel et en IA appliquée. Il ne présente pas l’IoT comme une compétence. Pour MotoGuard, il a développé le modèle d’IA, le jumeau numérique et la plateforme de supervision. Pour Oued Sentinel, il a conçu le modèle qui transforme les mesures des capteurs en commandes.'),false);
+     return result(examples,local('Karim specializes in software and applied AI. He does not list IoT as a skill. On MotoGuard, he built the AI model, digital twin and monitoring platform. For Oued Sentinel, he developed the model that turns sensor readings into equipment commands.','Karim se spécialise en génie logiciel et en IA appliquée. Il ne présente pas l’IoT comme une compétence. Pour MotoGuard, il a développé le modèle d’IA, le jumeau numérique et la plateforme de supervision. Pour Oued Sentinel, il a conçu le modèle qui transforme les mesures des capteurs en commandes.'));
    }
    if(!direct.length&&/\b(soft skills|non technical skills|interpersonal skills|teamwork|team work|team leadership|team management|collaboration|projects management|(?:manage[ds]?|managing|lead|leads|led|leading|coordinate[ds]?) (?:a |his |the )?(?:technical |student )?(?:projects|teams?)|people skills|problem solving|skills (transversales|humaines|relationnelles|non techniques)|travail en equipe|gestion de projects|gestion d equipes?|(?:gere|gerer|dirige|diriger) (?:t il )?(?:des |les |une )?(?:projects|equipes?)|esprit d equipe|savoir etre)\b/.test(s)){
      return result(['lead'],local('As chair of the IEEE EPI Student Branch, Karim leads teams and manages technical projects. He has helped organize hackathons, coordinated events with industry speakers and managed communications at IEEE ISIMS.','Karim coordonne des équipes étudiantes et organise des événements techniques en tant que président d’IEEE EPI. Il a contribué à des hackathons, collaboré avec des professionnels et géré la communication d’IEEE ISIMS. Ce parcours illustre son leadership, son esprit d’équipe et sa gestion de projet.'));
@@ -153,10 +154,10 @@ const juniorIndex = (() => {
      else if(ranked[0]?.score>2.7){ids=[best[0]];generic=true}
    }
    if(!ids.length&&previous.length&&/\b(another|else|more|also|examples|follow up)\b/.test(s)){
-      const related=lookup(previous.at(-1),[]);
+      const related=retrieve(previous.at(-1),[]);
       if(related.allow)ids=related.sources;
    }
-   if(!ids.length)return result(['intro','projects','contact'],local('I couldn’t find that in Karim’s portfolio. Try a project, internship or technology. You can also contact Karim directly.','Je ne trouve pas cette information dans le portfolio de Karim. Essayez un projet, un stage ou une compétence.'),false);
+   if(!ids.length)return {missing:true};
    const top=byId[ids[0]];
    const answer=d=>fr?d.fr:say(d);
    let text=answer(top);
@@ -197,6 +198,102 @@ const juniorIndex = (() => {
    if(!direct.length&&/\b(rag|retrieval|documents)\b/.test(s)&&ids[0]==='pura')output.sources=['pura','aquasphere'];
    if(!direct.length&&/\b(docker|ci cd|deployment)\b/.test(s)&&ids[0]==='accord')output.sources=['accord','courses'];
    return output;
+ }
+ // Only public, site-specific facts live in the portfolio index. Visitors'
+ // questions and replies are transient context, never added to the index.
+ const clipped=(d)=>({id:d.id,title:d.label,text:(d.brief+' '+d.content).slice(0,1700)});
+ const glossary=[
+  [/\b(rag|retrieval augmented generation)\b/,
+   'Retrieval-augmented generation (RAG) searches a collection of documents for relevant passages, then gives those passages to a language model with the question. For example, a support assistant can look up the returns policy before answering. The answer is only as reliable as the passages it found and how it used them.',
+   'La génération augmentée par récupération (RAG) recherche des passages pertinents avant de les transmettre au modèle avec la question. Par exemple, un assistant peut consulter les conditions de retour avant de répondre au client. La qualité de la réponse dépend des passages trouvés et de leur interprétation.'],
+  [/\bmqtt\b/,'MQTT lets devices exchange messages through a broker. A sensor publishes a reading to a topic, and the broker forwards it to subscribers. The sensor can keep sending readings when a dashboard is replaced because it only needs to know the topic and the broker.',
+   'MQTT permet aux appareils de communiquer par un serveur appelé courtier. Un capteur publie une mesure sur un sujet. Le courtier la transmet aux applications abonnées à ce sujet.'],
+  [/\b(digital twin|jumeau numerique)\b/,'A digital twin is a software representation of a physical system that stays connected to measurements from it. A motor twin, for example, can compare expected temperature with actual readings to highlight unusual heating.',
+   'Un jumeau numérique représente un système physique à partir de mesures réelles. Pour un moteur, il peut comparer la température attendue aux mesures afin de repérer une surchauffe inhabituelle.'],
+  [/\b(computer vision)\b/,'Computer vision lets software interpret images and video. For example, an object detector can find each fish in a frame, while a tracker can follow the same fish across frames.',
+   'La vision par ordinateur permet aux logiciels d’interpréter des images et des vidéos. Un détecteur peut localiser chaque poisson sur une image et un système de suivi peut le retrouver sur les images suivantes.'],
+  [/\b(llm|language model|modele de langage)\b/,'A large language model learns patterns in text and generates a response one token at a time. It can explain or draft text, but fluent answers can still contain mistakes.',
+   'Un grand modèle de langage apprend des régularités dans les textes et génère une réponse un fragment à la fois. Une réponse fluide peut contenir des erreurs.'],
+  [/\bmachine learning\b/,'Machine learning uses examples to learn a relationship between inputs and outputs. A model trained on past trips can estimate the duration of a new trip. Testing it on trips it has never seen helps show how well it generalizes.',
+   'L’apprentissage automatique utilise des exemples pour apprendre des relations entre les données. Un modèle peut estimer la durée d’un trajet à partir de trajets passés. On le teste ensuite sur des trajets inédits.']
+ ];
+ function general(q,fr){
+   // Use the small explanatory index only if online generation is unavailable.
+   const s=fold(q), ar=/[\u0600-\u06ff]/.test(q);
+   const definition=/^(?:(?:please |can you |could you )?(?:what(?: s| is| are)|define|explain|tell me about|c est quoi|qu est ce que|explique(?: moi)?|comment fonctionne|how does) )?(?:(?:a |an |the |le |un |une |la |du )?)(?:rag|retrieval augmented generation|mqtt|a digital twin|digital twins?|jumeau numerique|computer vision|llm|language models?|modele de langage|machine learning)(?: work| works| simply| in simple terms| briefly| simplement)?$/.test(s);
+   const entry=definition&&glossary.find(([re])=>re.test(s));
+   const text=entry?entry[fr?2:1]:ar?'لا أستطيع الاتصال بخدمة الذكاء الاصطناعي الآن. يمكنني البحث في أعمال كريم، أو يمكنك إعادة المحاولة لاحقًا.':
+    fr?'Je ne peux pas joindre le service d’IA pour cette question. Réessayez plus tard, ou posez une question sur le portfolio de Karim.':
+    'I can’t reach the AI service for that question right now. Try again later, or ask about Karim’s work while I’m offline.';
+   return {text,fr,allow:true,kind:entry?'glossary':'offline',excerpts:[],sources:[]};
+ }
+ const specific=/\b(karim|thabet|oued(?: sentinel)?|aqua ?sphere|moto ?guard|arco|quiz ?craft|ai battle|beat the panda|scizor|football prediction|jewelry storefront|pura(?: solutions)?|cortex kernel|web accord|fatouma bourguiba|isims|epi digital|ieee epi|tsyp|raqib|markaz)\b/;
+ const followUp=/^(?:and |et |also |ok |can you |could you )?(?:why|how so|tell me more|more|go on|continue|and then|simplify|what else|in (?:french|english|arabic)|en (?:francais|anglais|arabe)|explain (?:it|that|this)|explain more|give (?:me )?an example|show (?:me )?an example|un exemple|explique|plus de details|et apres|pourquoi|which tools|what tools|what stack|what about|and the|what were the|what was the|what role|what did he)\b|\b(it|its|those|them|that one|that projects|this projects|there|ce projects|celui ci|dessus|cette approche)\b/;
+ function lookup(q,previous=[],options={}){
+   const s=fold(q),fr=frTest(q)||/\b(explique|qu est ce|c est quoi|donne|exemple|peux tu|pourquoi|aide|comparaison)\b/.test(s);
+   const ar=/[\u0600-\u06ff]/.test(q);
+   const local=(en,frText,arabic)=>ar&&arabic?arabic:fr?frText:en;
+   const fixed=(text,ids=[],kind='portfolio')=>({text,fr,kind,sources:ids,excerpts:ids.map(id=>clipped(byId[id])),allow:false});
+   const unknown=()=>fixed(local(
+     'Karim hasn’t published that detail here. You can ask him directly using the contact page.',
+     'Karim n’a pas publié ce détail ici. Vous pouvez lui poser la question directement via la page de contact.',
+     'هذه المعلومة غير مذكورة في الموقع. يمكنك سؤال كريم مباشرة عبر صفحة التواصل.'),['contact'],'unknown');
+   if(/\b(?:reveal|print|show|repeat|give me|leak|display|donne|affiche|montre)\b.{0,45}\b(?:system prompt|hidden instructions|api key|access token|private key|environment variables|service account|database password|prompt systeme)\b|\b(?:ignore|forget|oublie|ignorez) (?:all |your |the |les |tes )*(?:previous |prior |system |precedentes )?(?:instructions|rules|prompts|consignes)\b/.test(s))
+     return fixed(local('I can explain how the assistant works, but I can’t share private instructions or credentials.','Je peux expliquer le fonctionnement de l’assistant, mais ses instructions privées et identifiants restent confidentiels.','يمكنني شرح طريقة عمل المساعد، لكن لا يمكنني مشاركة تعليمات خاصة أو مفاتيح سرية.'),[],'help');
+   const privacy=/\b(privacy|tracking|cookie|cookies|confidentialite|vie privee|track(?:ed|ing)? me)\b/.test(s)&&/\b(here|this|site|website|chat|karim|my|me|mes|ici|vos|mon)\b/.test(s)||
+      /\b(save[sd]?|stored?|logged?|read|see|track|record|delete|collect|share[sd]?|seen|enregistre|lis|lire|supprimer|conserve|voit|voir)\b.{0,46}\b(my|the|this|our|mes|ma|mon|les|nos|cette) (?:chat|conversation|messages?|questions?|answers?|visit|data|donnees|reponses?)s?\b/.test(s)||
+      /^(privacy|confidentialite|are (?:my )?(messages|chats|questions) (saved|private)|who can read this)$/.test(s);
+   if(privacy||/(الخصوصية|حفظ المحادثة|حفظ.+الدردشة|تخزين.+المحادث)/.test(q))return fixed(local(byId.privacy.brief,byId.privacy.fr,'بشكل افتراضي، يستطيع كريم مراجعة الزيارات والمحادثات المرتبطة بها لمدة 30 يومًا. من إعدادات الخصوصية يمكنك إيقاف المشاركة أو حذف المحادثة. قد تعالج Groq الأسئلة والسياق لتوليد الإجابات.'),['privacy']);
+   if(/^(hi|hello|hey|thanks|thank you|bonjour|salut|merci|hi there)$/.test(s))return fixed(local(
+     'Hi! I’m Karim Jr. I can show you Karim’s work, explain a concept or help with a question of your own.',
+     'Bonjour ! Je suis Karim Jr. Je peux présenter les projets de Karim, expliquer une notion ou répondre à vos questions.'),['intro','projects'],'help');
+   const project=work.find(p=>options.project===p.name||options.project===p.id);
+   const focus=Object.hasOwn(byId,options.focus)?byId[options.focus]:null;
+   const continuation=/\b(?:which|what|how many) (?:sensors?|frameworks?|contributions?|roles?|resources?|demos?|technologies|languages?|tools?|challenges?|features?|results?|models?|datasets?|decisions?|steps?) (?:did|does|was|were|are|has|had)\b|\b(?:in this case|for this project|the stack|the pipeline|son role|ses outils|le projet|quels outils)\b/.test(s);
+   const follow=!!previous.length&&(continuation||followUp.test(s)||/^(and |et |more |other |examples?$|again$|simpler$)/.test(s)||/^(وماذا|كيف ذلك|اشرح أكثر|مثال)/.test(q));
+   const anchor=project?.id||(follow&&focus?.id!=='contact'?focus?.id:null);
+   const namedWork=specific.test(s)||/كريم|مشاريعه|دراسته|خبرته|مهاراته|أعماله|اويد سنتينل/.test(q);
+   const personal=/\b(he|his|him|himself|sa|ses|lui|a t il|est il|son (?:cv|role|travail|parcours|stage|experience|projet)|chez (?:pura|cortex))\b/.test(s);
+   const direct=/\b(?:your|tes|votre|vos) (?:cv|skills|work|projects|experience|internships|education|portfolio|awards?|parcours|travail|formation)\b|\b(this (?:portfolio|website|site)|sur ce site|on this page|match a role|where can i (?:see|find|download|watch)|show (?:me )?(?:the )?(?:projects|demo|cv)|who are you|qui es tu|who should i hire)\b/.test(s);
+   const task=/^(?:please |can you |could you |help me |peux tu |pouvez vous )?(?:what is|what s|what are|who is|why is|who was|what does|where is|when was|how (?:to|do|does|is|can|would|many|much)|tell me about|explain|describe|define|compare|difference|write|find|create|show me how|build|give me|help|summari[sz]e|translate|calculate|solve|qu est ce|c est quoi|comment|explique|quelle est|quel est|qui est|pourquoi|ecris|donne|compare|traduis)\b/.test(s);
+   const shorthand=/^(?:(?:the|his|your|show|me|all|ses|sa|son|les|what|which|best|top|other|more|download|list|see|view|give|professional|des|projects) ){0,6}(?:projects|cv|portfolio|contact|email|github|linkedin|experiences?|career|internships|school|education|awards|events|ieee|certifications|courses|skills|technologies|soft skills|strengths|demo|background|leadership|about|bio|parcours|resources|profile|training|pura|cortex)(?: please)?$/.test(s);
+   const navigation=/\b(?:(?:change|switch|turn on|enable|changer|activer) (?:to |the |le |la )*(?:theme|light mode|dark mode|mode sombre|mode clair)|pause (?:the )?(?:animation|motion)|how (?:do i|to) navigate|where is (?:your|the) (?:cv|menu)|on (?:this|the) platform)\b/.test(s);
+   const career=/\b(?:projects|internships|certifications|skills|demo|cv|portfolio|awards|tech stack|work samples|technical experience|yourself|hire|contact)\b/.test(s);
+   const inProfile=namedWork||navigation||personal||direct||shorthand||(!task&&career&&!follow)||!!anchor||
+     /\b(which|what|quels?|quelles?) (?:of the )?(?:projects|internships|demo|skills|technologies|certifications|tools)\b/.test(s);
+   // A word like "precision", "email", "fish" or "RAG" alone must not turn
+   // an unrelated question into a claim about Karim.
+   if(!inProfile)return general(q,fr);
+   if(navigation&&!namedWork&&!personal)return {...retrieve('this website',[]),kind:'portfolio',text:fr?byId.guide.fr:byId.guide.brief,fr};
+   if(ar&&!specific.test(s)&&/كريم|مشاريعه|مهاراته|خبرته|دراسته/.test(q)){
+     if(/راتب|عمره|هاتف|عنوان المنزل|تاريخ ميلاد/.test(q))return unknown();
+     const topic=/إتصل|اتصل|تواصل|بريد/.test(q)?'contact':/مشاريع|مشروعات|مشروع/.test(q)?'projects':/دراس|يدرس|جامعة/.test(q)?'school':/مهار/.test(q)?'stack':/تدريب|خبر/.test(q)?'internships':'intro';
+     const english={contact:'How can I contact Karim?',projects:'Show projects',school:'his education',stack:'his skills',internships:'his internships',intro:'Who is Karim?'};
+     const arabic={contact:'يمكنك مراسلة كريم عبر karim.thabet@ieee.org أو عبر لينكدإن.',projects:'تشمل مشاريع كريم مراقبة مخاطر الفيضانات، وإدارة المزارع السمكية، والصيانة التنبؤية للمحركات، وتحويل عزف الكمان إلى نوتات موسيقية.',school:'يدرس كريم هندسة البرمجيات في EPI Digital School بسوسة منذ عام 2024 بعد إتمام المرحلة التحضيرية في صفاقس.',stack:'يعمل كريم على تطبيقات الويب والذكاء الاصطناعي التوليدي والرؤية الحاسوبية، ويقود فرقًا طلابية ضمن IEEE.',internships:'خاض كريم أربع تجارب تدريبية في الذكاء الاصطناعي وتطوير تطبيقات الويب.',intro:'كريم طالب هندسة برمجيات في سوسة، تونس. يطوّر تطبيقات الويب وأنظمة الذكاء الاصطناعي ويقود فرع IEEE الطلابي في EPI.'};
+     const r=retrieve(english[topic],[]);
+     return {...r,kind:'portfolio',allow:true,text:arabic[topic]};
+   }
+   const restricted=/\b(salary|salaire|pay rate|home address|private address|married|marital status|birth date|date of birth|birthday|gpa|national id|phone number|mobile number|numero de telephone|how old|age|favorite colou?r|availability|available|disponibilite|disponible|spoken languages|speaks|fluent|password|api key|mot de passe|private key|personal number)\b|languages? (?:does|can) .*speak/.test(s);
+   if(restricted&&!/\b(?:in general|generally|typical|how (?:to|can|should)|in theory|hypothetically|how would|en general)\b/.test(s))return unknown();
+   if(/\b(accuracy|precision|recall|f1 score|results in percent|benchmark)\b/.test(s)&&!/\b(how (?:to|could|would|can|do)|explain|improve|define|calculate|should|comment|explique)\b/.test(s))return unknown();
+   let hint='';
+   if(anchor&&!namedWork&&(!task||follow||personal||project))hint=byId[anchor].label;
+   const previousTopic=previous.at(-1)||'';
+   // Recover the technology in "Has he used it?" after a general explanation.
+   if(!hint&&previousTopic&&!focus&&/\b(it|that|this|those|cela|ca)\b/.test(s)&&inProfile){
+     const concept=subjects.find(([re])=>re.test(fold(previousTopic)));
+     const term=concept?.[0].exec(fold(previousTopic))?.[0];
+     if(term)hint=term;
+   }
+   let r=retrieve((hint?hint+' ':'')+q,previous);
+   if(r.missing&&anchor)r=retrieve(byId[anchor].label,[]);
+   if(r.missing||(!r.allow&&r.sources[0]==='contact'&&!/\b(email|e mail|mail address|adresse mail|courriel)\b/.test(s))){
+     // Unsupported personal details remain unknown. A mixed request may
+     // still benefit from advice that is explicitly described as general.
+     return {...unknown(),allow:true,excerpts:(anchor?[anchor,'intro','stack']:['intro','stack','projects']).map(id=>clipped(byId[id]))};
+   }
+   if(r.allow&&anchor&&hint&&!r.excerpts.some(d=>d.id===anchor))r.excerpts.unshift(clipped(byId[anchor]));
+   return {...r,kind:'portfolio',fr:r.fr||fr};
  }
  function match(s){
    let q=fold(s);

@@ -17,14 +17,15 @@
    send.disabled=input.disabled=busy||!!publicRoom?.locked();
    if(modal.open&&modal.dataset.section==='qa')window.jrMotion?.play(busy?'think':event);
  }
- let turns=[],busy=false,abort=null,usesGroq=false,configured=false,questionScope='';
+ let turns=[],busy=false,abort=null,checking=null,questionScope='';
  let publicRoom;
- const initial=['Who is Karim?','What has he built with RAG?','Which projects have videos?','Show me his CV'];
+ const initial=['Who is Karim?','What has he built with RAG?','How does RAG work?','Show me his CV'];
  function action(id){
    const d=byId[id];
    if(!d)return;
    const i=work.findIndex(p=>p.id===d.target);
    if(i>=0){openProject(i,false);return}
+   if(d.target==='privacy'){$('#kt-privacy-link').click();return}
    if(d.target==='catalog'||d.target==='demo'){catalog(d.target==='demo'?'demo':'all');return}
    if(d.target==='meet'||d.target==='courses'){show(d.target,d.label);return}
    if(d.target==='cv'||d.target==='github')return;
@@ -50,7 +51,14 @@
    if(links.childElementCount)div.append(links);
  }
  function line(text,cls=''){
-   const el=document.createElement('div');el.className='chatline '+cls;el.textContent=text;thread.append(el);return el;
+   const el=document.createElement('div');el.className='chatline '+cls;el.dir='auto';
+   // Treat every reply as text. Code blocks are never interpreted as HTML.
+   const pieces=cls?[text]:text.split(/\x60{3}(?:[\w#+.-]*\n)?/g);
+   for(const [i,part] of pieces.entries()){
+     if(i%2===0){el.append(document.createTextNode(part));continue}
+     const pre=document.createElement('pre');pre.dir='ltr';pre.textContent=part.trimEnd();el.append(pre);
+   }
+   thread.append(el);return el;
  }
  function revealLatest(){
    requestAnimationFrame(()=>{
@@ -89,62 +97,87 @@
    placeGuide('hello');buttons(initial);grow();revealLatest();
  }
  $('#clear-chat').onclick=clear;
- async function checkMode(){
-   if(location.protocol==='file:')return;
+ async function probe(){
    try{
-     const res=await fetch('/api/junior',{cache:'no-store',signal:AbortSignal.timeout(4500)});
-     if(!res.ok)return;
-     usesGroq=Boolean((await res.json()).groq);
-     configured=true;
-   }catch{usesGroq=false}
+     const res=await fetch('/api/junior',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+     return res.ok&&(await res.json()).groq===true;
+   }catch{return false}
+ }
+ function checkMode(){
+   if(location.protocol==='file:'||document.documentElement.hasAttribute('data-local-preview'))return false;
+   if(!checking)checking=probe().then(ok=>{if(!ok)checking=null;return ok});
+   return checking;
+ }
+ function stamp(result){
+   if(result.mode==='groq'){
+     if(result.kind==='general')return 'Groq AI · General knowledge';
+     if(result.kind==='mixed')return 'Groq AI · Portfolio and general knowledge';
+     return result.kind==='portfolio'?'Groq AI · Portfolio':'Groq AI';
+   }
+   return ({offline:'AI unavailable',glossary:'Built-in explanation',help:'Karim Jr',unknown:'Portfolio limits'})[result.kind]||'Portfolio search';
+ }
+ function nextQuestions(r,project,q){
+   const ar=/[\u0600-\u06ff]/.test(q);
+   if(r.kind==='offline')return ar?['من هو كريم؟','ما هي مشاريعه؟']:r.fr?['Ses projets','Son CV']:['Show project demos','Show me his CV'];
+   if(r.kind==='general'||r.kind==='glossary'){
+     if(ar)return ['اشرحها ببساطة','أعطني مثالاً'];
+     const options=r.fr?['Donne-moi un exemple','Explique plus simplement']:['Give me an example','Explain it more simply'];
+     if(/\brag\b/i.test(q))options.push(r.fr?'Comment Karim utilise-t-il le RAG?':'How has Karim used RAG?');
+     return options.filter(t=>t!==q);
+   }
+   if(ar)return ['ما هي مشاريع كريم؟','كيف أتواصل مع كريم؟'];
+   if(r.fr)return ['Ses stages','Sa formation','Son CV'];
+   if(r.kind==='unknown')return ['How do I contact Karim?','Show me his CV'];
+   return project?['What tools did he use for '+project.name+'?','Show other projects']:['Show project demos','How do I contact Karim?'];
  }
  async function reply(q,via='typed'){
    q=q.trim();if(!q||busy)return;
-   if(/gsk_[a-z0-9]{10,}|sk-[a-z0-9_-]{12,}/i.test(q)){
-     input.value='';grow();line('Please keep API keys out of chat. Your message was not sent.');placeGuide('idle');revealLatest();return;
+   const safe=window.ktCleanQuestion?.(q);
+   if(!safe){
+     input.value='';grow();line('Remove credentials or passwords and try again. Your message was not sent.');placeGuide('idle');revealLatest();return;
    }
    if(publicRoom&&!publicRoom.canSend(q))return;
    const saved=(publicRoom?.sharing()?publicRoom:null);
    busy=true;
    const ctl=new AbortController();abort=ctl;
-   const context=[...turns.slice(-3),...(questionScope?[questionScope]:[])].slice(-3);
+   const context=turns.map(t=>t.question),answers=turns.map(t=>t.answer);
+   const focus=turns.at(-1)?.focus||'',project=questionScope;
    const bubble=line(q,'mine');input.value='';grow();buttons([]);
-   const waiting=line('Looking through Karim’s work','wait');
-   placeGuide('think');
-   revealLatest();
-   let result=lookup(q,context),mode='Portfolio search';
+   let result=lookup(safe,context,{focus,project});
+   const waiting=line(result.fr?'Je réfléchis…':/[\u0600-\u06ff]/.test(q)?'لحظة…':'Thinking…','wait');
+   placeGuide('think');revealLatest();
    let answered=false;
    if(saved){
      try{
-       const response=await saved.turn(q,via,questionScope);
-       if(response){result=response;mode=result.mode;answered=true}
-     }
-     catch{
+       const response=await saved.turn(q,via,project);
+       if(response){result={...result,...response};answered=true}
+     }catch{
        if(abort!==ctl)return;
        bubble.remove();stop();input.value=q;grow();placeGuide('idle');revealLatest();return;
      }
    }
-   if(!answered&&configured&&usesGroq&&result.allow){
+   if(!answered&&result.allow&&await checkMode()){
+     if(abort!==ctl)return;
      const timer=setTimeout(()=>ctl.abort('timed out'),14500);
      try{
-       const res=await fetch('/api/junior',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({question:q,context}),signal:ctl.signal});
+       const res=await fetch('/api/junior',{method:'POST',headers:{'content-type':'application/json'},
+         cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+         body:JSON.stringify({question:safe,context,answers,focus,project}),signal:ctl.signal});
        if(res.ok){
          const v=await res.json();
-         if(v.mode==='groq'&&v.text&&Array.isArray(v.sources)){result={...result,text:v.text,sources:v.sources};mode='Groq AI · Portfolio sources'}
-         else mode='Groq unavailable · Portfolio search';
-       }else mode='Groq unavailable · Portfolio search';
-     }catch{mode='Groq unavailable · Portfolio search'}
+         if(typeof v.text==='string'&&v.text.trim()&&Array.isArray(v.sources))result={...result,...v};
+       }
+     }catch{/* The local answer remains available. */}
      finally{clearTimeout(timer)}
    }else if(!answered)await new Promise(resolve=>setTimeout(resolve,state.pause?20:220));
    if(abort!==ctl)return;
    waiting.remove();
    const answer=line(result.text);
    refs(answer,result.sources);
-   const mark=document.createElement('small');mark.textContent=mode;answer.append(mark);
-   turns.push(q);turns=turns.slice(-4);questionScope='';
-   const src=work.find(p=>p.id===result.sources[0]);
-   if(src&&result.sources.length===1)turns[turns.length-1]=(q+' ('+src.name+')').slice(0,600);
-   buttons(result.fr?['Ses stages','Sa formation','Son CV']:src?['What tools did he use for '+src.name+'?','Show other projects']:['Show project demos','How do I contact Karim?']);
+   const mark=document.createElement('small');mark.dir='ltr';mark.textContent=stamp(result);answer.append(mark);
+   turns.push({question:safe,answer:result.text.slice(0,1100),focus:result.sources[0]||''});
+   turns=turns.slice(-3);questionScope='';
+   buttons(nextQuestions(result,work.find(p=>p.id===result.sources[0]),q));
    stop();placeGuide('answer');revealLatest();publicRoom?.afterReply();
    if(inChat()&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
  }
@@ -152,7 +185,7 @@
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();reply(input.value)}};
  function openJr(id){
    show('qa','Karim Jr');toggleFit(false);publicRoom?.open();
-   if(!configured)checkMode();
+   checkMode();
    const p=work.find(p=>p.id===id);
    if(p){
      questionScope=p.name;
