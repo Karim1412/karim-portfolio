@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1000 650" width="1000" height="650" color="#7accff">
+<title id="title">MotoGuard | Conceptual workflow</title><desc id="desc">Motor measurements reach the AI model and digital twin through an IoT connection. The monitoring platform brings these components together.</desc>
+<defs>
+<radialGradient id="sky" cx=".5" cy=".4" r=".64"><stop stop-color="#193961"/><stop offset="1" stop-color="#0c1024"/></radialGradient>
+<linearGradient id="body" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#7accff" stop-opacity=".67"/><stop offset=".47" stop-color="#193961"/><stop offset="1" stop-color="#101430"/></linearGradient>
+<linearGradient id="wave" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#7accff" stop-opacity=".25"/><stop offset="1" stop-color="#7accff" stop-opacity="0"/></linearGradient>
+<pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.45" fill="#e1ecff" opacity=".15"/></pattern>
+<clipPath id="frame"><rect x="0" y="0" height="650" width="1000" rx="32"/></clipPath>
+</defs><g clip-path="url(#frame)">
+<rect x="0" y="0" width="1000" height="650" fill="url(#sky)" stroke="none" stroke-width="0" rx="0" opacity="1"/>
+<rect x="0" y="0" width="1000" height="460" fill="url(#dots)" stroke="none" stroke-width="0" rx="0" opacity="1"/>
+<g color="#7accff">
+<path d="M100,150h14 M107,143v14" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" />
+<path d="M873,126h14 M880,119v14" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" />
+<path d="M780,282h14 M787,275v14" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" />
+<path d="M160,307h14 M167,300v14" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" />
+<path d="M701,91h14 M708,84v14" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" />
+<text x="46" y="62" font-family="DM Mono, DejaVu Sans Mono, monospace" font-size="28" fill="#7accff" text-anchor="start" font-weight="normal" letter-spacing="1.3">CONCEPTUAL WORKFLOW</text>
+<circle cx="507" cy="253" r="110" stroke="#7accff" stroke-width="2" opacity="0.23" fill="none" />
+<circle cx="507" cy="253" r="141" stroke="#7accff" stroke-width="2" opacity="0.23" fill="none" stroke-dasharray="7 11"/>
+<circle cx="507" cy="253" r="168" stroke="#7accff" stroke-width="2" opacity="0.23" fill="none" />
+<path d="M159,100V409" fill="none" stroke="#7accff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.28" stroke-dasharray="5 8"/>
+<path d="M856,100V409" fill="none" stroke="#7accff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.28" stroke-dasharray="5 8"/>
+<path d="M320,180 H229" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M320,210 H229" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M320,240 H229" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M320,270 H229" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M320,300 H229" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M320,330 H229" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M320,360 H229" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M692,180 H783" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M692,210 H783" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M692,240 H783" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M692,270 H783" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M692,300 H783" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M692,330 H783" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M692,360 H783" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" stroke-dasharray="5 9"/>
+<path d="M83,282 H127 L148,242 166,324 194,200 219,281 H268 M739,281 H793 L828,224 850,302 880,262 895,281 H933" fill="none" stroke="#7accff" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.94" />
+<g transform="translate(154,39) rotate(0) scale(1.06)">
+<rect x="148" y="290" width="99" height="54" fill="url(#body)" stroke="#7accff" stroke-width="3" rx="6" opacity="1"/>
+<rect x="135" y="334" width="125" height="16" fill="#193961" stroke="#7accff" stroke-width="3" rx="4" opacity="1"/>
+<rect x="359" y="290" width="99" height="54" fill="url(#body)" stroke="#7accff" stroke-width="3" rx="6" opacity="1"/>
+<rect x="346" y="334" width="125" height="16" fill="#193961" stroke="#7accff" stroke-width="3" rx="4" opacity="1"/>
+<rect x="389" y="213" width="200" height="46" fill="url(#body)" stroke="#7accff" stroke-width="4" rx="8" opacity="1"/>
+<rect x="134" y="155" width="374" height="158" fill="url(#body)" stroke="#7accff" stroke-width="3" rx="53" opacity="1"/>
+<rect x="77" y="154" width="125" height="167" fill="#193961" stroke="#7accff" stroke-width="4" rx="42" opacity="1"/>
+<path d="M87,195H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,206H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,217H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,228H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,239H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,250H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,261H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,272H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<path d="M87,283H131" fill="none" stroke="#7accff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+<rect x="134" y="141" width="313" height="192" fill="url(#body)" stroke="#7accff" stroke-width="4" rx="29" opacity="1"/>
+<rect x="154" y="161" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="179" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="197" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="215" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="233" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="251" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="269" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="287" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="154" y="305" width="270" height="8" fill="#1b2b47" stroke="#7accff" stroke-width="2" rx="4" opacity="1"/>
+<rect x="240" y="92" width="121" height="65" fill="#17345b" stroke="#7accff" stroke-width="3.8" rx="5" opacity="1"/>
+<rect x="231" y="84" width="139" height="16" fill="#193961" stroke="#7accff" stroke-width="3.8" rx="3" opacity="1"/>
+<path d="M254,110 V141 M346,110 V141 M279,126 H318" fill="none" stroke="#7accff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<circle cx="255" cy="133" r="5" stroke="none" stroke-width="0" opacity="1" fill="#7accff" />
+<circle cx="345" cy="133" r="5" stroke="none" stroke-width="0" opacity="1" fill="#7accff" />
+<ellipse cx="471" cy="236" rx="69" ry="92" fill="url(#body)" stroke="#7accff" stroke-width="3"/>
+<ellipse cx="471" cy="236" rx="53" ry="74" fill="#101731" stroke="#7accff" stroke-width="3"/>
+<ellipse cx="471" cy="236" rx="37" ry="53" fill="url(#body)" stroke="#7accff" stroke-width="3"/>
+<ellipse cx="471" cy="236" rx="22" ry="31" fill="#132d48" stroke="#7accff" stroke-width="3"/>
+<path d="M471,212 H587 V260 H471 Q451,236 471,212Z" fill="url(#body)" stroke="#7accff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<ellipse cx="588" cy="236" rx="13" ry="24" fill="#101f36" stroke="#7accff" stroke-width="3"/>
+<path d="M488,222H568 M482,250H577" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.83" />
+<path d="M328,80 V359" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" stroke-dasharray="5 10"/>
+<circle cx="328" cy="82" r="6" stroke="none" stroke-width="0" opacity="1" fill="#ecffff" />
+<circle cx="328" cy="359" r="6" stroke="none" stroke-width="0" opacity="1" fill="#ecffff" />
+</g>
+<path d="M205,411 H788" fill="none" stroke="#7accff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" />
+<rect x="0" y="452" width="1000" height="198" fill="#0e1129" stroke="none" stroke-width="0" rx="0" opacity="1"/>
+<path d="M0,452 H1000" fill="none" stroke="#7accff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.46" />
+<text x="152" y="562" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#f8faff" text-anchor="middle" font-weight="bold" letter-spacing="0">Motor data</text>
+<text x="495" y="530" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#f8faff" text-anchor="middle" font-weight="bold" letter-spacing="0">AI model</text>
+<text x="495" y="609" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#f8faff" text-anchor="middle" font-weight="bold" letter-spacing="0">Digital twin</text>
+<text x="845" y="562" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#f8faff" text-anchor="middle" font-weight="bold" letter-spacing="0">Monitoring</text>
+<path d="M270,551 H300 Q310,551 310,541 V522 Q310,512 320,512 H364 m-11,-10 l11,10 -11,10" fill="none" stroke="#7accff" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<path d="M634,512 H678 Q688,512 688,522 V541 Q688,551 698,551 H725 m-11,-10 l11,10 -11,10" fill="none" stroke="#7accff" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<path d="M270,551 H300 Q310,551 310,561 V580 Q310,590 320,590 H364 m-11,-10 l11,10 -11,10" fill="none" stroke="#7accff" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<path d="M634,590 H678 Q688,590 688,580 V561 Q688,551 698,551 H725 m-11,-10 l11,10 -11,10" fill="none" stroke="#7accff" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+</g></g></svg>
