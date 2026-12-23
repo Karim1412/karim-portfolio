@@ -79,7 +79,7 @@ window.startPublicJr=({reset})=>{
    }else if(full){
      note.textContent='Chat complete. Choose New chat to continue.';
    }else{
-     note.textContent=pending?'Saving to Karim’s dashboard…':count?(attached?'Saved · Linked to your visit':'Saved · No visit linked'):'Shared with Karim';
+     note.textContent=pending?'Saving to Karim’s dashboard…':count?'':'Shared with Karim';
    }
  }
  function open(){
@@ -96,7 +96,9 @@ window.startPublicJr=({reset})=>{
  input.addEventListener('input',()=>{if(!last)error()});
  function canSend(q){
    if(pending||full)return false;
-   const selected=mode||(!saveRow.hidden&&save.checked&&config!==false?'shared':'private');
+   // All paths (typed, Enter, suggested) use the same visible controls.
+   const visible=el=>!!el.getClientRects().length&&getComputedStyle(el).visibility==='visible';
+   const selected=mode||(!saveRow.hidden&&visible(saveRow)&&save.checked&&config!==false?'shared':'private');
    if(selected==='shared'){
      if(typeof window.ktCleanQuestion!=='function'){error('Sharing is unavailable. Start a private chat.');return false}
      if(!window.ktCleanQuestion(q)){error('Remove keys or passwords before sharing.');return false}
@@ -107,7 +109,7 @@ window.startPublicJr=({reset})=>{
      if(mode==='shared'){
        token=hex();
        // Only the visible link control on a new shared conversation can attach it.
-       if(!linkRow.hidden&&link.checked&&!unlinked&&!privacySignal)
+       if(!linkRow.hidden&&visible(linkRow)&&link.checked&&!unlinked&&!privacySignal)
          resolveVisit=window.ktBeginVisitLink?.()||null;
      }else link.checked=false;
      render();
@@ -142,6 +144,10 @@ window.startPublicJr=({reset})=>{
      count=a.number;last=resolveVisit=null;full=!!a.full;
      return {text:a.text,sources:a.sources||[],mode:a.mode==='Groq'?'Groq AI':'Portfolio search'};
    }catch(e){
+     if(e.status===403&&!count){
+       mode='private';token='';last=resolveVisit=null;link.checked=false;
+       return null;
+     }
      const message=e.status===410?'Chat expired or deleted. Choose New chat.':
        e.status===429?'Please wait a minute and retry.':
        e.status===409?'This chat changed. Start a new chat.':

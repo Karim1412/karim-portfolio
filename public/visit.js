@@ -114,7 +114,7 @@
  let busy,timeout,waiting=false;
  let trackedPage=page(),mark=performance.now(),visible=!document.hidden;
  function announce(){
-   const label=offline?'Local preview':!enabled()?'Sharing off':state.choice==='basic'?'Visit sharing on':'Details on';
+   const label=offline?'Local preview':!enabled()?'Sharing off':state.choice==='basic'?'Visit shared':'Details on';
    const title=(offline?'Offline preview':!enabled()?'Visit sharing is off':state.choice==='basic'?'Basic visit sharing is on':'Detailed visit sharing is on')+'. Manage visit privacy and introductions';
    if(el('kt-indicator').textContent!==label)el('kt-indicator').textContent=label;
    settings.title=title;

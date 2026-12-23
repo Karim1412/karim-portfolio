@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const {lookup,byId,match,jobKeys}=juniorIndex;
- const input=$('#query'),thread=$('#messages'),status=$('#chat-status'),list=$('#chat-scroll'),send=$('#send-jr');
+ const input=$('#query'),thread=$('#messages'),list=$('#chat-scroll'),send=$('#send-jr');
  const face=$('#jr-avatar'),hello=$('.hello-jr');
  const inChat=()=>modal.open&&modal.dataset.section==='qa'&&!list.hidden;
  // Move the same character to the persistent header before the first message.
@@ -20,8 +20,6 @@
  let turns=[],busy=false,abort=null,usesGroq=false,configured=false,questionScope='';
  let publicRoom;
  const initial=['Who is Karim?','What has he built with RAG?','Which projects have videos?','Show me his CV'];
- const local='Portfolio search · Answers come from this site';
- const hosted='Groq AI · Questions and recent context go to Groq. Keep private information out of chat.';
  function action(id){
    const d=byId[id];
    if(!d)return;
@@ -92,13 +90,12 @@
  }
  $('#clear-chat').onclick=clear;
  async function checkMode(){
-   status.textContent=local;
    if(location.protocol==='file:')return;
    try{
      const res=await fetch('/api/junior',{cache:'no-store',signal:AbortSignal.timeout(4500)});
      if(!res.ok)return;
      usesGroq=Boolean((await res.json()).groq);
-     configured=true;status.textContent=usesGroq?hosted:local;
+     configured=true;
    }catch{usesGroq=false}
  }
  async function reply(q,via='typed'){
@@ -130,7 +127,7 @@
    if(!answered&&configured&&usesGroq&&result.allow){
      const timer=setTimeout(()=>ctl.abort('timed out'),14500);
      try{
-       const res=await fetch('/api/junior',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({question:q,context}),signal:ctl.signal});
+       const res=await fetch('/api/junior',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({question:q,context}),signal:ctl.signal});
        if(res.ok){
          const v=await res.json();
          if(v.mode==='groq'&&v.text&&Array.isArray(v.sources)){result={...result,text:v.text,sources:v.sources};mode='Groq AI · Portfolio sources'}
@@ -155,7 +152,7 @@
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();reply(input.value)}};
  function openJr(id){
    show('qa','Karim Jr');toggleFit(false);publicRoom?.open();
-   if(!configured)checkMode();else status.textContent=usesGroq?hosted:local;
+   if(!configured)checkMode();
    const p=work.find(p=>p.id===id);
    if(p){
      questionScope=p.name;
