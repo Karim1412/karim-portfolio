@@ -27,14 +27,23 @@
  const enabled=()=>!signal&&!offline&&(state.choice==='basic'||state.choice==='yes');
  const active=()=>enabled()&&valid(state.token)&&!expired();
  const detailed=()=>state.choice==='yes'&&active();
- // Only returned on a shared first send after the separate link choice.
- window.ktLinkable=active;
- window.ktLinkToVisit=async()=>{
-   if(!active())return '';
+ // Pin the current visit at the first send, even if Firebase takes time to
+ // get ready. A retry must never pick up a different visit from this tab.
+ window.ktLinkable=()=>enabled()&&!savedOff();
+ window.ktBeginVisitLink=()=>{
+   if(!window.ktLinkable())return null;
+   if(!active())start();
+   if(!active())return null;
    const initial=state.token;
-   const ok=await start();
-   return ok&&active()&&state.token===initial?initial:'';
+   const current=()=>active()&&!savedOff()&&state.token===initial;
+   return async()=>{
+     if(!current())return '';
+     const ok=await start();
+     return ok&&current()?initial:'';
+   };
  };
+ // Older cached chat clients can still resolve an explicitly selected link.
+ window.ktLinkToVisit=async()=>await window.ktBeginVisitLink()?.()||'';
  const page=()=>/^#project\/(oued|motoguard|aquasphere|arco|quiz|battle|scizor|football|bijoux)$/.test(location.hash)?location.hash.slice(1):document.body.dataset.section||'home';
  const landing=page();
  const rememberCheck=el('kt-remember-more');
@@ -242,7 +251,7 @@
    el('kt-heading').textContent=introduce?'Introduce yourself':'Visit privacy';
    if(introduce){
      if(state.sent)el('kt-result').textContent='Thanks, Karim has your introduction.';
-     el('kt-permission').textContent='Share these details with Karim by email and in his dashboard for up to 30 days. Emails can remain in his inbox.'+(active()?' Include my shared visit details.':' Visit analytics stay separate.');
+     el('kt-permission').textContent='Share these details with Karim by email and in his dashboard for up to 30 days. Emails can remain in his inbox.'+(active()?' Include my shared visit details and any chats linked to this visit.':' Visit analytics stay separate.');
    }
    if(!box.open){box.showModal();box.scrollTop=0}
    if(!form.hidden)form.elements.namedItem('name').focus();else el('kt-close').focus();

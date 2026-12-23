@@ -1,6 +1,7 @@
 'use strict';
 // A single submit path for typed questions, Enter and suggested prompts.
-// Transcript storage and linking are separate choices, scoped to one chat.
+// Show the sharing setting before the first send. Freeze that setting for
+// the conversation, and never infer a visit link from transcript sharing.
 window.startPublicJr=({reset})=>{
  const by=id=>document.getElementById(id);
  const form=by('question'),input=by('query'),send=by('send-jr'),clear=by('clear-chat');
@@ -10,7 +11,22 @@ window.startPublicJr=({reset})=>{
  const revision='jr-live-2';
  clear.textContent='New chat';clear.title='Start over. Use Delete chat to erase a shared conversation.';
  const hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
- let config=false,initializing=false,mode='',token='',count=0,pending=false,full=false,last,attached=false;
+ const preview=location.protocol==='file:'||document.documentElement.hasAttribute('data-local-preview');
+ const privateKey='kt-jr-private',unlinkKey='kt-jr-unlinked';
+ const privacySignal=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
+ // The browser stores opt-out flags only, never a name, visit token or transcript here.
+ const optedOut=key=>{try{return localStorage.getItem(key)==='1'}catch{return false}};
+ const rememberOff=(key,off)=>{try{if(off)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}};
+ let optOut=optedOut(privateKey),unlinked=optedOut(unlinkKey);
+ let config=preview?false:null,checking=null,mode='',token='',count=0,pending=false,full=false,last,attached=false;
+ let chosen=false,chosenLink=false,resolveVisit=null;
+ function defaults(){
+   chosen=chosenLink=false;
+   resolveVisit=null;
+   save.checked=!preview&&!privacySignal&&!optOut;
+   link.checked=save.checked&&!unlinked;
+ }
+ defaults();
  function error(text=''){
    fail.hidden=!text;fail.textContent=text;
  }
@@ -23,68 +39,107 @@ window.startPublicJr=({reset})=>{
    return data;
  }
  function toggleLink(){
-   linkRow.hidden=!!mode||!config||!save.checked||!window.ktLinkable?.();
-   if(linkRow.hidden&&!mode)link.checked=false;
+   linkRow.hidden=!!mode||config===false||!save.checked||!window.ktLinkable?.();
+   if(!mode)link.checked=!linkRow.hidden&&!unlinked&&!privacySignal;
  }
  window.addEventListener('kt-visit-state',toggleLink);
- save.checked=link.checked=false;
- save.onchange=()=>{note.hidden=true;toggleLink()};
+ save.onchange=()=>{
+   if(mode)return;
+   chosen=true;optOut=!save.checked;
+   rememberOff(privateKey,optOut);
+   render();
+ };
+ link.onchange=()=>{
+   if(mode||linkRow.hidden)return;
+   chosenLink=true;unlinked=!link.checked;
+   rememberOff(unlinkKey,unlinked);
+ };
+ window.addEventListener('storage',event=>{
+   if(event.key===privateKey){
+     optOut=event.newValue==='1';
+     if(optOut&&!mode){save.checked=false;render()}
+   }else if(event.key===unlinkKey&&event.newValue==='1'){
+     unlinked=true;resolveVisit=null;
+     if(!mode)link.checked=false;
+   }
+ });
  function render(){
    panel.hidden=false;
    form.dataset.sharing=mode||'ready';
-   saveRow.hidden=!!mode||!config;
+   saveRow.hidden=!!mode||config===false;
    toggleLink();
    remove.hidden=mode!=='shared';remove.disabled=clear.disabled=pending;
-   note.hidden=!mode&&config;
-   if(mode!=='shared'){
+   note.hidden=!saveRow.hidden;
+   if(!mode&&config===false&&!preview){
+     note.textContent='Sharing unavailable · This chat is private';
+   }else if(mode==='shared'&&checking){
+     note.textContent='Checking the dashboard connection…';
+   }else if(mode!=='shared'){
      note.textContent='Private chat · No transcript in Karim’s dashboard';
    }else if(full){
      note.textContent='Chat complete. Choose New chat to continue.';
    }else{
-     note.textContent=pending?'Saving to Karim’s dashboard…':count?(attached?'Saved · Linked to your visit':'Saved · Shared with Karim'):'Shared with Karim';
+     note.textContent=pending?'Saving to Karim’s dashboard…':count?(attached?'Saved · Linked to your visit':'Saved · No visit linked'):'Shared with Karim';
    }
  }
- async function open(){
+ function open(){
+   // The first question may arrive before this GET completes. All send
+   // paths await the same check. A failed check never uploads the question.
+   if(!mode&&!preview&&!config&&!checking){
+     config=null;
+     checking=api().then(c=>{
+       config=c.revision===revision&&c.kind==='firestore';
+     }).catch(()=>{config=false}).finally(()=>{checking=null;render()});
+   }
    render();
-   if(mode||config||initializing||location.protocol==='file:')return;
-   initializing=true;
-   try{
-     const c=await api();
-     config=c.revision===revision&&c.kind==='firestore';
-   }catch{/* Sending privately stays available, including during initialization. */}
-   finally{initializing=false;render()}
  }
  input.addEventListener('input',()=>{if(!last)error()});
  function canSend(q){
    if(pending||full)return false;
-   const selected=mode||(config&&save.checked?'shared':'private');
+   const selected=mode||(!saveRow.hidden&&save.checked&&config!==false?'shared':'private');
    if(selected==='shared'){
-     if(!config||typeof window.ktCleanQuestion!=='function'){error('Sharing is unavailable. Start a private chat.');return false}
+     if(typeof window.ktCleanQuestion!=='function'){error('Sharing is unavailable. Start a private chat.');return false}
      if(!window.ktCleanQuestion(q)){error('Remove keys or passwords before sharing.');return false}
      if(last&&last.q!==q){error('Send the previous question again or start a new chat.');return false}
    }
    if(!mode){
      mode=selected;
-     if(mode==='shared')token=hex();
-     else link.checked=false;
+     if(mode==='shared'){
+       token=hex();
+       // Only the visible link control on a new shared conversation can attach it.
+       if(!linkRow.hidden&&link.checked&&!unlinked&&!privacySignal)
+         resolveVisit=window.ktBeginVisitLink?.()||null;
+     }else link.checked=false;
      render();
    }
    error();return true;
  }
  async function turn(q,via,project){
    if(!token||pending||mode!=='shared')throw Error();
-   if(!last)last={q,via,project,messageId:hex(),wantsLink:!count&&link.checked};
+   if(!last)last={q,via,project,messageId:hex(),wantsLink:!count&&!!resolveVisit};
    const safe=window.ktCleanQuestion(q);
    pending=true;render();error();
    try{
-     const visitToken=last.wantsLink?await window.ktLinkToVisit?.():'';
+     if(checking)await checking;
+     if(!config){
+       // A private fallback cannot be upgraded later with prior context.
+       mode='private';token='';last=resolveVisit=null;link.checked=false;
+       return null;
+     }
+     let visitToken='';
+     if(last.wantsLink&&resolveVisit&&!unlinked){
+       const resolve=resolveVisit;
+       const id=await resolve().catch(()=>'');
+       if(resolve===resolveVisit&&!unlinked&&!optedOut(unlinkKey)&&window.ktLinkable?.())visitToken=id;
+     }
      const a=await api({action:'turn',revision,share:true,token,number:count+1,
-       ...(visitToken?{linkVisit:true,visitToken}:{}),
+       ...(count===0?{sharingMode:chosen?'selected':'default'}:{}),
+       ...(visitToken?{linkVisit:true,visitToken,linkMode:chosenLink?'selected':'default'}:{}),
        messageId:last.messageId,question:safe,via:last.via,project:last.project});
      if(!a.saved||!a.text||a.number!==count+1)throw Error();
      attached=a.linked===true;
      if(last.wantsLink&&!attached)error('Saved without a link because this visit could not be verified.');
-     count=a.number;last=null;full=!!a.full;
+     count=a.number;last=resolveVisit=null;full=!!a.full;
      return {text:a.text,sources:a.sources||[],mode:a.mode==='Groq'?'Groq AI':'Portfolio search'};
    }catch(e){
      const message=e.status===410?'Chat expired or deleted. Choose New chat.':
@@ -94,12 +149,13 @@ window.startPublicJr=({reset})=>{
      error(message);throw e;
    }finally{
      pending=false;render();
-     if(last)note.textContent='Shared chat · Save unconfirmed';
+     if(mode==='private')note.textContent='Sharing unavailable · This chat is private';
+     else if(last)note.textContent='Shared chat · Save unconfirmed';
      else if(!full&&safe!==q)note.textContent='Saved with contact details masked · Shared with Karim';
    }
  }
  function clearState(){
-   mode='';count=0;token='';attached=false;save.checked=link.checked=false;full=false;last=null;error();
+   mode='';count=0;token='';attached=false;defaults();full=false;last=null;error();
    open();
  }
  remove.onclick=async()=>{
@@ -108,7 +164,7 @@ window.startPublicJr=({reset})=>{
    try{
      const r=await api({action:'delete',token});
      if(!r.deleted)throw Error();
-     pending=false;token='';reset();note.hidden=false;note.textContent='Chat deleted.';
+     pending=false;token='';reset();input.focus({preventScroll:true});
    }catch{
      pending=false;render();send.disabled=input.disabled=full;error('Could not confirm deletion. Try Delete chat again.');
    }

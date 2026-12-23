@@ -116,14 +116,18 @@
    placeGuide('think');
    revealLatest();
    let result=lookup(q,context),mode='Portfolio search';
-   const online=configured&&usesGroq&&result.allow;
+   let answered=false;
    if(saved){
-     try{result=await saved.turn(q,via,questionScope);mode=result.mode}
+     try{
+       const response=await saved.turn(q,via,questionScope);
+       if(response){result=response;mode=result.mode;answered=true}
+     }
      catch{
        if(abort!==ctl)return;
        bubble.remove();stop();input.value=q;grow();placeGuide('idle');revealLatest();return;
      }
-   }else if(online){
+   }
+   if(!answered&&configured&&usesGroq&&result.allow){
      const timer=setTimeout(()=>ctl.abort('timed out'),14500);
      try{
        const res=await fetch('/api/junior',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({question:q,context}),signal:ctl.signal});
@@ -134,7 +138,7 @@
        }else mode='Groq unavailable · Portfolio search';
      }catch{mode='Groq unavailable · Portfolio search'}
      finally{clearTimeout(timer)}
-   }else await new Promise(resolve=>setTimeout(resolve,state.pause?20:220));
+   }else if(!answered)await new Promise(resolve=>setTimeout(resolve,state.pause?20:220));
    if(abort!==ctl)return;
    waiting.remove();
    const answer=line(result.text);
