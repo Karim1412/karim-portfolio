@@ -1,27 +1,18 @@
 'use strict';
-// Public Karim Jr. No recording before an explicit first-send choice.
-// The token and the choice only live in this page, separately from visit analytics.
-window.startPublicJr=({reset,submit,grow})=>{
+// A single submit path for typed questions, Enter and suggested prompts.
+// Transcript storage and linking are separate choices, scoped to one chat.
+window.startPublicJr=({reset})=>{
  const by=id=>document.getElementById(id);
  const form=by('question'),input=by('query'),send=by('send-jr'),clear=by('clear-chat');
- const panel=document.createElement('div');panel.id='jr-sharing';panel.hidden=true;
- panel.innerHTML=`<div id="jr-state"><span id="jr-shared-note" role="status"></span>
-   <button type="button" id="jr-delete" hidden>Delete chat</button></div>
-   <label id="jr-link-row" hidden><input type="checkbox" id="jr-link">Link this chat to my shared visit and any introduction</label>
-   <div role="alert" id="jr-error"  hidden><span></span> <button type="button" id="jr-retry" hidden>Retry</button></div>`;
- form.prepend(panel);
- const options=document.createElement('div');options.id='jr-choices';options.hidden=true;
- options.innerHTML=`<button type="button" class="button glass" id="jr-private" aria-describedby="jr-shared-note">Send privately</button>
-   <button type="button" class="button primary" id="jr-share" aria-describedby="jr-shared-note">Send &amp; share</button>`;
- form.querySelector('.queryline').after(options);
- const note=by('jr-shared-note'),share=by('jr-share'),priv=by('jr-private'),remove=by('jr-delete');
- const fail=by('jr-error'),retry=by('jr-retry');
+ const panel=by('jr-sharing'),note=by('jr-shared-note'),remove=by('jr-delete');
+ const save=by('jr-save'),saveRow=by('jr-save-row'),fail=by('jr-error');
+ const link=by('jr-link'),linkRow=by('jr-link-row');
  const revision='jr-live-2';
- clear.textContent='New chat';clear.title='Start over. Use Delete chat to remove an existing shared conversation.';
+ clear.textContent='New chat';clear.title='Start over. Use Delete chat to erase a shared conversation.';
  const hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
- let config,initializing=false,mode='',token='',count=0,pending=false,full=false,last,staged;
- function error(text='',again=false){
-   fail.hidden=!text;fail.firstElementChild.textContent=text;retry.hidden=!again;
+ let config=false,initializing=false,mode='',token='',count=0,pending=false,full=false,last,attached=false;
+ function error(text=''){
+   fail.hidden=!text;fail.textContent=text;
  }
  async function api(payload){
    const res=await fetch('/api/public-chat',{method:payload?'POST':'GET',credentials:'omit',cache:'no-store',
@@ -31,70 +22,54 @@ window.startPublicJr=({reset,submit,grow})=>{
    if(!res.ok){const issue=new Error('Chat request failed');issue.status=res.status;throw issue}
    return data;
  }
- const link=by('jr-link'),linkRow=by('jr-link-row');
- let attached=false;
  function toggleLink(){
-   const available=!!window.ktLinkable?.();
-   linkRow.hidden=!!mode||!config||!available;
-   if(!available&&!mode)link.checked=false;
+   linkRow.hidden=!!mode||!config||!save.checked||!window.ktLinkable?.();
+   if(linkRow.hidden&&!mode)link.checked=false;
  }
  window.addEventListener('kt-visit-state',toggleLink);
+ save.checked=link.checked=false;
+ save.onchange=()=>{note.hidden=true;toggleLink()};
  function render(){
+   panel.hidden=false;
+   form.dataset.sharing=mode||'ready';
+   saveRow.hidden=!!mode||!config;
    toggleLink();
-   const choosing=!mode;
-   options.hidden=!choosing;panel.hidden=false;send.hidden=choosing;
-   form.dataset.sharing=mode||'choose';
-   remove.hidden=mode!=='shared';remove.disabled=clear.disabled=retry.disabled=pending;
-   priv.disabled=share.disabled=pending;
-   if(choosing){
-     share.disabled=!config;
-     note.textContent=initializing?'Checking chat options…':!config?'Sharing is unavailable. You can still send privately.':
-       'Send & share lets Karim review this chat in his dashboard for 30 days. You can delete it here.';
-   }else if(mode==='private'){
+   remove.hidden=mode!=='shared';remove.disabled=clear.disabled=pending;
+   note.hidden=!mode&&config;
+   if(mode!=='shared'){
      note.textContent='Private chat · No transcript in Karim’s dashboard';
    }else if(full){
      note.textContent='Chat complete. Choose New chat to continue.';
    }else{
-     note.textContent=pending?'Saving to Karim’s dashboard…':count?(attached?'Saved · Linked to your shared visit':'Saved · Shared with Karim'):'Sharing with Karim';
+     note.textContent=pending?'Saving to Karim’s dashboard…':count?(attached?'Saved · Linked to your visit':'Saved · Shared with Karim'):'Shared with Karim';
    }
  }
  async function open(){
-   toggleLink();if(mode||config||initializing)return;
-   initializing=true;render();
+   render();
+   if(mode||config||initializing||location.protocol==='file:')return;
+   initializing=true;
    try{
      const c=await api();
-     if(c.revision===revision&&c.kind==='firestore')config=c;
-   }catch{/* Private chat remains available. */}
+     config=c.revision===revision&&c.kind==='firestore';
+   }catch{/* Sending privately stays available, including during initialization. */}
    finally{initializing=false;render()}
  }
- function stage(q,via){
-   input.value=q;staged={q,via};grow();
-   error();options.classList.add('jr-ready');
-   if(via==='typed')priv.focus({preventScroll:true});
-   else if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
-   note.textContent=(config?'Choose once. Sharing lets Karim read this chat’s questions and replies for 30 days. You can delete it here.':note.textContent);
- }
- function choose(which){
-   if(!input.value.trim()){input.value='';input.reportValidity();input.focus();return}
-   const via=staged?.q===input.value.trim()?staged.via:'typed';
-   submit(input.value,via,which);
- }
- share.onclick=()=>choose('shared');priv.onclick=()=>choose('private');
- input.addEventListener('input',()=>{staged=null;options.classList.remove('jr-ready');if(!last)error()});
- function canSend(q,via,choice){
+ input.addEventListener('input',()=>{if(!last)error()});
+ function canSend(q){
    if(pending||full)return false;
-   if(!mode&&!['shared','private'].includes(choice)){stage(q,via);return false}
-   if((mode||choice)==='shared'){
-     if(!config||typeof window.ktCleanQuestion!=='function'){error('Sharing unavailable. Please start a private chat.');return false}
+   const selected=mode||(config&&save.checked?'shared':'private');
+   if(selected==='shared'){
+     if(!config||typeof window.ktCleanQuestion!=='function'){error('Sharing is unavailable. Start a private chat.');return false}
      if(!window.ktCleanQuestion(q)){error('Remove keys or passwords before sharing.');return false}
-     if(last&&last.q!==q){error('Retry the previous question or start a new chat.',true);return false}
+     if(last&&last.q!==q){error('Send the previous question again or start a new chat.');return false}
    }
    if(!mode){
-     mode=choice;if(mode==='private')link.checked=false;
+     mode=selected;
      if(mode==='shared')token=hex();
+     else link.checked=false;
      render();
    }
-   staged=null;error();return true;
+   error();return true;
  }
  async function turn(q,via,project){
    if(!token||pending||mode!=='shared')throw Error();
@@ -115,31 +90,30 @@ window.startPublicJr=({reset,submit,grow})=>{
      const message=e.status===410?'Chat expired or deleted. Choose New chat.':
        e.status===429?'Please wait a minute and retry.':
        e.status===409?'This chat changed. Start a new chat.':
-       'Save unconfirmed. Retry or start a new private chat.';
-     error(message,![409,410].includes(e.status));throw e;
+       'Save unconfirmed. Press Send again to retry or start a new chat.';
+     error(message);throw e;
    }finally{
      pending=false;render();
      if(last)note.textContent='Shared chat · Save unconfirmed';
      else if(!full&&safe!==q)note.textContent='Saved with contact details masked · Shared with Karim';
    }
  }
- retry.onclick=()=>{if(last&&!pending)submit(last.q,last.via)};
  function clearState(){
-   mode='';count=0;token='';attached=false;link.checked=false;full=false;last=staged=null;error();
-   options.classList.remove('jr-ready');render();open();
+   mode='';count=0;token='';attached=false;save.checked=link.checked=false;full=false;last=null;error();
+   open();
  }
  remove.onclick=async()=>{
    if(pending||!token||!confirm('Delete this conversation from Karim’s dashboard and clear it here?'))return;
-   pending=true;render();note.textContent='Deleting conversation…';
+   pending=true;render();send.disabled=input.disabled=true;note.textContent='Deleting conversation…';
    try{
      const r=await api({action:'delete',token});
      if(!r.deleted)throw Error();
-     pending=false;token='';reset();note.textContent='Chat deleted. '+note.textContent;
+     pending=false;token='';reset();note.hidden=false;note.textContent='Chat deleted.';
    }catch{
-     pending=false;render();error('Could not confirm deletion. Try Delete chat again.');
+     pending=false;render();send.disabled=input.disabled=full;error('Could not confirm deletion. Try Delete chat again.');
    }
  };
- return {open,canSend,turn,sharing:()=>mode==='shared',afterReply(){
+ return {open,canSend,turn,locked:()=>pending||full,sharing:()=>mode==='shared',afterReply(){
    if(full)input.disabled=send.disabled=true;
  },reset(){
    if(pending)return false;

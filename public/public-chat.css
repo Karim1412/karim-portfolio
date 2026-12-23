@@ -1,31 +1,26 @@
-/* Public composer. Both send options fit in a single row at phone widths. */
+/* The submit button stays in the input row throughout the conversation. */
 #question [hidden]{display:none!important}
-#jr-sharing{font-size:13px;line-height:1.45;color:var(--text);margin:0 0 .65rem}
-#jr-state{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+#jr-sharing{font-size:13px;line-height:1.42;color:var(--text);margin:0 0 .48rem}
+#jr-state{display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-height:1.6rem}
 #jr-shared-note{min-width:0;text-wrap:pretty}
-#jr-choices{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.62rem}
-#jr-choices .button{padding:.5rem .4rem;min-height:44px;white-space:normal;text-align:center;font-size:.925rem;line-height:1.2}
-#jr-choices .glass{border:1px solid var(--line);color:var(--ink)}
-#jr-choices.jr-ready .button{outline:1px solid var(--lav);outline-offset:2px}
-#question[data-sharing=choose] .queryline textarea{width:100%}
-#jr-retry,#jr-delete{color:var(--lav);text-decoration:underline;text-underline-offset:3px;flex:none;font-weight:700;padding:3px 0}
+#jr-save-row,#jr-link-row{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;min-height:1.65rem}
+#jr-link-row{font-size:12px}
+#jr-sharing input{width:16px;height:16px;margin:0;accent-color:var(--lav);flex:none;cursor:pointer}
+#jr-delete{color:var(--lav);text-decoration:underline;text-underline-offset:3px;flex:none;font-weight:700;padding:3px 0}
 #jr-error{background:var(--lift);color:var(--ink);margin-top:.3rem;border-radius:10px;padding:.5rem .7rem}
-#question:is([data-sharing=private],[data-sharing=shared]) #jr-shared-note{font-weight:700;font-size:12px}
+#question[data-sharing] #jr-shared-note{font-weight:600;font-size:12px}
 #question[data-sharing=shared] #jr-shared-note::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 7px 1px 0;background:var(--lav)}
 #question[data-sharing] #chat-status{margin-top:.42rem;font-size:12px}
+#question .queryline textarea{min-width:0;flex:1}
 @media(max-width:480px),(max-height:740px){
- #jr-sharing{line-height:1.37;margin-bottom:.5rem}
- #jr-choices .button{font-size:.86rem;min-height:43px}
- #jr-choices{margin-top:.5rem}
- #viewer[data-greeting] #qa:has([data-sharing=choose]) #suggestions button{font-size:.82rem;min-height:2.25rem;padding:.38rem .73rem}
+ #jr-sharing{line-height:1.35;margin-bottom:.36rem}
+ #jr-save-row,#jr-link-row{font-size:12px;min-height:1.75rem}
+ #viewer[data-greeting] #qa #suggestions button{font-size:.82rem;min-height:2.25rem;padding:.38rem .73rem}
+ #question .queryline #send-jr{padding-inline:.92rem}
 }
 @media(max-height:525px){
- #question[data-sharing=choose]{padding-block:.3rem}
+ #question[data-sharing]{padding-block:.3rem}
  #jr-sharing{font-size:12px}
- #jr-choices .button{min-height:38px}
  #question[data-sharing] #chat-status{font-size:11px;margin-top:.23rem}
  #viewer[data-section=qa] #question[data-sharing]{flex-shrink:0;max-height:calc(100dvh - 116px);overflow:auto}
 }
-
-#jr-link-row{display:flex;align-items:flex-start;gap:8px;margin:.45rem 0 .25rem;color:var(--ink);cursor:pointer;font-size:12px}
-#jr-link-row input{width:16px;height:16px;margin:0;accent-color:var(--lav);flex-shrink:0}
