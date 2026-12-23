@@ -22,6 +22,7 @@ function menu(open) {
 }
 toggle.onclick=()=>menu(!nav.classList.contains('expanded'));
 function updateMotion(){
+  if(state.pause)finishDive();
   document.body.classList.toggle('still',state.pause);
   motion.innerHTML=icon(state.pause?'resume':'pause');
   motion.title=state.pause?'Enable motion':'Pause motion';
@@ -29,7 +30,6 @@ function updateMotion(){
   window.spaceEngine?.setMotion(!state.pause);
 }
 motion.onclick=()=>{state.pause=!state.pause;updateMotion()};
-updateMotion();
 $('#rail').innerHTML=panels.map((p,i)=>'<a href="#'+p.id+'" aria-label="'+labels[i]+'"><span>'+labels[i]+'</span></a>').join('');
 for(const a of $$('.skip,#nav a,#rail a,.bar a.button,.actions a[href^="#"],.logo')){
   a.addEventListener('click',e=>{
@@ -40,50 +40,98 @@ for(const a of $$('.skip,#nav a,#rail a,.bar a.button,.actions a[href^="#"],.log
 }
 document.addEventListener('click',e=>{if(nav.classList.contains('expanded') && !e.composedPath().includes(toggle))menu(false)});
 const route=(hash,replace)=>{if(location.hash!==hash)try{history[replace?'replaceState':'pushState'](null,'',hash)}catch{}};
+// Only the two visible sections need layers. Keep the browser in charge of
+// interpolation and hand a new click the current pose if it interrupts a dive.
+let dive=null,initialized=false;
+const restPose={opacity:1,transform:'translate3d(0,0,0) scale(1)'};
+const narrowJourney=matchMedia('(max-width: 790px)');
+const navLinks=$$('#nav a,#rail a,.head-actions a');
+const privacy=$('#kt-privacy');
+function finishDive(){
+  if(!dive)return;
+  const {outgoing,incoming,exit,entry}=dive;
+  dive=null;
+  entry.onfinish=null;
+  exit?.cancel();
+  entry.cancel();
+  outgoing.removeAttribute('data-flying');
+  incoming.removeAttribute('data-flying');
+}
+function pose(panel){
+  const style=getComputedStyle(panel);
+  return {opacity:Number(style.opacity),transform:style.transform==='none'?restPose.transform:style.transform};
+}
+function fly(outgoing,incoming,dir,duration,from,to){
+  const compact=narrowJourney.matches;
+  const shift=compact?2.5:3.5,drift=compact ? .155 : .21;
+  const exitPose={opacity:0,transform:'translate3d(0,'+(-dir*shift)+'%,0) scale('+(1+dir*drift)+')'};
+  const approach={opacity:0,transform:'translate3d(0,'+(dir*shift)+'%,0) scale('+(1-dir*drift)+')'};
+  const returning=to&&to.opacity>.025;
+  outgoing.setAttribute('data-flying','');
+  incoming.setAttribute('data-flying','');
+  // Visibility and hit testing stay out of the animated keyframes.
+  const exit=outgoing===incoming?null:outgoing.animate([from,exitPose],{
+    duration:duration*.386,easing:'cubic-bezier(.40,.02,.68,.62)'});
+  const entry=incoming.animate([returning?to:approach,restPose],{
+    delay:returning?0:duration*.37,duration:duration*(returning?1:.63),
+    fill:'backwards',easing:'cubic-bezier(.16,.71,.26,1)'});
+  dive={outgoing,incoming,entry,exit};
+  entry.onfinish=()=>{if(dive?.entry===entry)finishDive()};
+}
 function move(dest,track=true,instant=false){
-  if(dest<0||dest>=panels.length)return;
+  if(!Number.isInteger(dest)||dest<0||dest>=panels.length)return;
   if(modal.open)modal.close();
-  menu(false);
-  const old=state.chapter,changed=old!==dest;
-  if(track)route('#'+panels[dest].id,false);
-  if(!instant && !changed){panels[dest].scrollTop=0;return}
+  if(nav.classList.contains('expanded'))menu(false);
+  const old=state.chapter,incoming=panels[dest];
+  if(!instant&&old===dest){
+    if(track)route('#'+incoming.id,false);
+    incoming.scrollTo({top:0,behavior:state.pause?'instant':'smooth'});
+    return;
+  }
+  const animate=!instant&&!state.pause&&!document.hidden&&typeof incoming.animate==='function';
+  const direction=dest>old?1:-1;
+  let outgoing=panels[old],from=restPose,to;
+  const duration=animate?(narrowJourney.matches?600:700):0;
+  if(dive){
+    // Read at most two visual poses, only on intentional interruption.
+    if(animate){
+      const a=pose(dive.outgoing),b=pose(dive.incoming);
+      if(incoming===dive.outgoing)to=a;
+      if(a.opacity>b.opacity){outgoing=dive.outgoing;from=a}else from=b;
+    }
+    finishDive();
+  }
+  if(track)route('#'+incoming.id,false);
   state.chapter=dest;
-  document.body.dataset.section=panels[dest].id;
-  panels.forEach((p,i)=>{
-    p.classList.toggle('current',i===dest);
-    p.inert=i!==dest;
-    p.style.pointerEvents=i===dest?'':'none';
-    p.setAttribute('aria-hidden',String(i!==dest));
-    p.getAnimations().forEach(a=>a.cancel());
-  });
-  const incoming=panels[dest], outgoing=panels[old];
+  gesture=null;
+  document.body.dataset.section=incoming.id;
+  // On initial routing set up the other panels once. From then on only the
+  // departing and arriving panels change accessibility or layout state.
+  function activate(el,active){
+    el.classList.toggle('current',active);
+    el.inert=!active;
+    el.setAttribute('aria-hidden',String(!active));
+  }
+  if(!initialized){
+    for(const el of panels){el.tabIndex=-1;activate(el,el===incoming)}
+    initialized=true;
+  }else if(dest!==old){
+    activate(panels[old],false);activate(incoming,true);
+  }
+  for(const link of navLinks){
+    if(link.hash==='#'+incoming.id)link.setAttribute('aria-current','page');
+    else if(link.hasAttribute('aria-current'))link.removeAttribute('aria-current');
+  }
+  $('#advance span').textContent=dest===0?(matchMedia('(pointer:coarse)').matches?'Swipe up':'Scroll to explore'):dest===panels.length-1?'Back to home':'Next · '+labels[dest+1];
+  if(animate)fly(outgoing,incoming,direction,duration,from,to);
+  window.spaceEngine?.travel(dest,duration);
   incoming.scrollTop=0;
   if(!instant){
     lastEnter=performance.now();
-    incoming.tabIndex=-1;
     incoming.focus({preventScroll:true});
-    if(!state.pause){
-      const forward=dest>old;
-      const k=forward?1:-1;
-      outgoing.style.pointerEvents='none';
-      outgoing.animate([
-        {opacity:1,visibility:'visible',transform:'perspective(1050px) translateZ(0)'},
-        {opacity:.8,visibility:'visible',transform:'perspective(1050px) translate3d(0,'+(-2*k)+'%, '+(115*k)+'px) rotateX('+(-1.1*k)+'deg)',offset:.33},
-        {opacity:0,visibility:'visible',transform:'perspective(1050px) translate3d(0,'+(-10*k)+'%, '+(660*k)+'px) rotateX('+(-5*k)+'deg)'}
-      ],{duration:475,easing:'cubic-bezier(.54,.04,.81,.51)'});
-      incoming.animate([
-        {opacity:0,transform:'perspective(1050px) translate3d(0,'+(6*k)+'%,'+(-750*k)+'px) rotateX('+(7*k)+'deg)'},
-        {opacity:0,offset:.32},
-        {opacity:1,transform:'perspective(1050px) translate3d(0,0,0) rotateX(0)'}
-      ],{duration:950,easing:'cubic-bezier(.46,.06,.16,1)'});
-    }
   }
-  $$('#nav a,#rail a,.head-actions a').forEach(a=>{
-    if(a.hash==='#'+incoming.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
-  });
-  $('#advance span').textContent=dest===0?(matchMedia('(pointer:coarse)').matches?'Swipe up':'Scroll to explore'):dest===panels.length-1?'Back to home':'Next · '+labels[dest+1];
-  window.spaceEngine?.travel(dest,instant);
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishDive()});
 function hasRoom(panel,dir){
   return dir>0 ? panel.scrollTop+panel.clientHeight < panel.scrollHeight-3 : panel.scrollTop>3;
 }
@@ -93,37 +141,52 @@ function advance(dir){
   move(state.chapter+dir);
 }
 $('#advance').onclick=()=>move((state.chapter+1)%panels.length);
+// One turn per wheel gesture. Consume the deceleration following a swipe,
+// including when native scrolling has only just reached the end of a panel.
+let wheelDir=0,wheelTotal=0,wheelUsed=false,priorDelta=0;
 window.addEventListener('wheel',e=>{
-  if(document.querySelector('#kt-privacy')?.open||modal.open||e.ctrlKey||e.metaKey||Math.abs(e.deltaY)<Math.abs(e.deltaX)||nav.classList.contains('expanded'))return;
-  const time=performance.now(),gap=time-wheelTime;
-  wheelTime=time;
-  const direction=Math.sign(e.deltaY);
-  if(hasRoom(panels[state.chapter],direction))return;
-  // A fresh scroll should work even as a navigation animation finishes.
-  const inFlight=time-lastEnter<(state.pause?165:360);
-  const momentum=gap<105&&time-lastEnter<1250;
-  if(inFlight||momentum||Math.abs(e.deltaY)<(e.deltaMode?1:4))return;
-  move(state.chapter+direction);
+  if(privacy?.open||modal.open||e.ctrlKey||e.metaKey||e.shiftKey||nav.classList.contains('expanded'))return;
+  const mode=e.deltaMode,delta=e.deltaY;
+  if(!delta||Math.abs(delta)<Math.abs(e.deltaX))return;
+  const dir=Math.sign(delta),now=performance.now(),stamp=e.timeStamp||now;
+  // Event timestamps remain ordered even if a long raster pass delayed dispatch.
+  const gap=stamp-wheelTime,opposite=wheelDir&&dir!==wheelDir;
+  const amount=Math.abs(delta)*(mode===1?16:mode===2?innerHeight:1);
+  const fresh=gap>170||!wheelDir||opposite||(priorDelta<5&&amount>23&&now-lastEnter>420);
+  if(fresh){
+    wheelTotal=0;
+    // Consume the whole tail, even when its first sample landed mid-dive.
+    wheelUsed=now-lastEnter<(state.pause?90:opposite?130:360);
+  }
+  wheelDir=dir;wheelTime=stamp;priorDelta=amount;
+  if(wheelUsed)return;
+  if(hasRoom(panels[state.chapter],dir)){wheelUsed=true;return}
+  wheelTotal+=amount;
+  if(wheelTotal<14)return;
+  wheelUsed=true;
+  move(state.chapter+dir);
 },{passive:true});
 document.addEventListener('touchstart',e=>{
   gesture=null;
-  if(document.querySelector('#kt-privacy')?.open||e.touches.length!==1||modal.open||nav.classList.contains('expanded'))return;
+  if(privacy?.open||e.touches.length!==1||modal.open||nav.classList.contains('expanded'))return;
   const point=e.touches[0],p=panels[state.chapter];
-  gesture={x:point.clientX,y:point.clientY,p,down:hasRoom(p,1),up:hasRoom(p,-1),gallery:!!e.target.closest('#belt')};
+  gesture={x:point.clientX,y:point.clientY,down:hasRoom(p,1),up:hasRoom(p,-1),gallery:!!e.target.closest('#belt')};
 },{passive:true});
+document.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
 document.addEventListener('touchend',e=>{
-  if(!gesture||modal.open||e.touches.length)return;
   const start=gesture;gesture=null;
+  if(!start||privacy?.open||modal.open||e.touches.length||!e.changedTouches.length)return;
   const dx=start.x-e.changedTouches[0].clientX,dy=start.y-e.changedTouches[0].clientY;
-  if(start.gallery&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.25){slide(state.slide+Math.sign(dx));return}
-  if(Math.abs(dy)>53&&Math.abs(dy)>Math.abs(dx)*1.18 && !(dy>0?start.down:start.up))move(state.chapter+Math.sign(dy));
+  if(start.gallery&&Math.abs(dx)>43&&Math.abs(dx)>Math.abs(dy)*1.25){slide(state.slide+Math.sign(dx));return}
+  if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.18&&!(dy>0?start.down:start.up))move(state.chapter+Math.sign(dy));
 },{passive:true});
 window.addEventListener('keydown',e=>{
-  if(document.querySelector('#kt-privacy')?.open||modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(privacy?.open||modal.open||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape'){if(nav.classList.contains('expanded')){menu(false);toggle.focus()}return}
+  if(nav.classList.contains('expanded'))return;
   if(e.key==='Home'||e.key==='End'){move(e.key==='Home'?0:panels.length-1);e.preventDefault();return}
   if(['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)){
-    e.preventDefault();if(!e.repeat||performance.now()-lastEnter>850)advance(e.key.endsWith('Down')?1:-1);
+    e.preventDefault();if(!e.repeat||performance.now()-lastEnter>700)advance(e.key.endsWith('Down')?1:-1);
   }
   if(state.chapter===1 && ['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault();slide(state.slide+(e.key==='ArrowLeft'?-1:1));
@@ -132,7 +195,7 @@ window.addEventListener('keydown',e=>{
 // Select any of the nine projects in the spatial gallery or the index.
 function card(p,i){
   return '<article class="project '+(p.workflow?'wide':'square')+'" style="--hue:'+p.hue+'" data-id="'+i+'">'+
-   '<div class="cover">'+(p.workflow?'':'<div class="mist" style="background-image:url(assets/'+p.id+'.webp)"></div>')+'<img width="544" height="300" draggable="false" alt="" src="assets/'+p.id+'.webp"></div>'+
+   '<div class="cover"><img decoding="async" width="544" height="300" draggable="false" alt="" src="assets/'+p.id+'.webp"></div>'+
    '<div class="caption"><div class="topic">'+safe(p.area)+'</div><h3>'+safe(p.name)+'</h3><p>'+safe(p.summary)+'</p>'+
    '<div class="card-actions"><button class="button project-open" data-details="'+i+'" aria-label="Explore '+safe(p.name)+'">Project details '+icon('plus')+'</button>'+
    '<span class="hint">'+icon(p.video?'play':p.live?'play':p.workflow?'cube':p.file?'github':'sound')+(p.video?'Video demo':p.live?'Live app':p.workflow?'3D view':p.file?'Code':'Audio example')+'</span></div></div></article>';
@@ -161,6 +224,18 @@ function slide(n){
   $('#projects').style.setProperty('--aura',work[state.slide].hue);
 }
 slide(0);
+// Decode just the first three visible covers ahead of the first dive. The
+// images already exist in the gallery. Do not hold up navigation or preload
+// any of the external videos.
+function warmGallery(){
+  if(document.hidden||navigator.connection?.saveData||state.chapter===1)return;
+  for(const el of cards){
+    const img=$('img',el);
+    if(Math.abs(+el.dataset.slot)<=1&&img.decode)img.decode().catch(()=>{});
+  }
+}
+if('requestIdleCallback' in window)window.requestIdleCallback(warmGallery,{timeout:1400});
+else setTimeout(warmGallery,400);
 let dragX=null,blockClick=false;
 belt.onpointerdown=e=>{if(e.pointerType==='mouse')dragX=e.clientX};
 window.addEventListener('pointerup',e=>{
@@ -229,7 +304,7 @@ function show(id,title){
   $('#viewer-title').textContent=title;
   if(id!=='study' && location.hash.startsWith('#project/'))route('#'+panels[state.chapter].id,true);
   modal.dataset.section=id;
-  if(!modal.open){modal.showModal();window.spaceEngine?.hold(true)}
+  if(!modal.open){finishDive();modal.showModal();window.spaceEngine?.hold(true)}
   modal.scrollTop=0;
   $('#dismiss').focus({preventScroll:true});
 }
@@ -414,9 +489,11 @@ function onRoute(){
   const p=work.findIndex(w=>link==='project/'+w.id);
   let id=panels.findIndex(el=>el.id===link);
   if(p!==-1)id=1;
-  move(Math.max(id,0),false,true);
+  // Back and Forward use the same motion. Direct arrivals and project links open immediately.
+  move(Math.max(id,0),false,!initialized||p!==-1||modal.open||id===state.chapter);
   if(p!==-1)openProject(p,false);
 }
 window.addEventListener('popstate',onRoute);
+updateMotion();
 document.body.classList.add('journey');
 onRoute();
