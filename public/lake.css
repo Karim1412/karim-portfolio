@@ -432,3 +432,89 @@
   .job-row .more-job{display:none}
   #experience .scene-title .plain{min-height:2.1rem}
 }
+
+/* Chapter flight. Only opacity and transforms move, on the compositor. */
+.journey .scene[data-flying]{
+  visibility:visible;
+  will-change:transform,opacity;
+}
+.journey .scene[data-flying]:not(.current){pointer-events:none}
+.journey .scene :is(.scene-title .art,.ieee-logo){isolation:isolate}
+.journey .scene:not(.current) .scene-title .art,
+.journey .scene[data-flying] .scene-title .art{animation-play-state:paused}
+.journey:not(.still) #home.current .hero{animation:none}
+#home[data-flying] :is(.stars,.near-light){animation-play-state:paused}
+#rail a::before{width:17px;height:17px;transform:scale(.38);transition:opacity .22s,transform .22s}
+#rail a[aria-current]::before{transform:scale(1)}
+#rail a::after{transition:background-color .22s,box-shadow .22s}
+#flight-dust{opacity:0;contain:strict;transform-origin:50% 49%}
+#space{transform-origin:50% 49%}
+#vista{transform-origin:50% 64%}
+/* Moving images behind live blur caused a full viewport filter pass every
+   frame. Static tinted surfaces retain contrast without sampling the scene. */
+.journey :is(.veil,.bar,.hud,#rail,.scene-title,.record,#skill-info,.contact-box,.switcher,.glass,.round,#jobs,#kt-banner){
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root:not([data-light]) .veil{
+  background:linear-gradient(110deg,#030627c9,#090d2be4 65%,#0a0d29ee);
+  transition:opacity .49s ease;
+}
+:root:not([data-light]) #jobs{background:linear-gradient(145deg,#18234ddb,#111334e5)}
+:root[data-light] :is(.scene-title,.record,#skill-info,.contact-box,.switcher){
+  background:linear-gradient(130deg,#ffffffed,color-mix(in srgb,var(--wash,#f1f4ff) 92%,transparent) 95%);
+}
+/* Paint the light-mode vignette with the landscape, below the star field. */
+[data-light] #vista{will-change:auto;transform:none!important}
+[data-light] .journey .veil,[data-light] .journey .vignette{display:none}
+[data-light] #vista::after{
+  content:"";position:absolute;inset:0;z-index:2;
+  background:linear-gradient(to bottom,#edf7ff55,transparent 30%,transparent 82%,#d4e6fff5);
+}
+[data-light] body:not([data-section=home]) #vista::after{
+  background:linear-gradient(to bottom,#f7faff50,transparent 24%,transparent 85%,#edf4ff25);
+}
+/* Hold the departing panorama until the new one covers it, so the
+   base landscape never flashes between two paintings. */
+[data-light] .panorama{transition:opacity 0s .44s}
+[data-light] body[data-section=home] .panorama{transition:opacity .42s ease}
+[data-light] [data-section=projects] .meadow,
+[data-light] [data-section=experience] .studio,
+[data-light] [data-section=skills] .cascade,
+[data-light] [data-section=education] .campus,
+[data-light] [data-section=ieee] .coast,
+[data-light] [data-section=contact] .sunset{
+  z-index:1;transition:opacity .41s ease .025s;
+}
+[data-light] body:not([data-section=home]) .bar,
+[data-light] body:not([data-section=home]) .hud{
+  background:linear-gradient(100deg,#f9fbfff0,#f4f9ffe6 72%,#f9fbffef);
+}
+@media(max-width:790px){
+  .project{transition-duration:.41s,.3s,.3s,.24s}
+}
+/* Follow the original silhouette for a thin rim of light. Keep the real photo
+   and its clipping path, without re-blurring a large mask every zoom. */
+#home .profile-light{filter:none}
+#home .profile-light::before{
+  content:"";position:absolute;inset:-1.4px -2.3px -1px;
+  clip-path:url(#karim-silhouette);
+  background:linear-gradient(105deg,var(--ice),#ffffff8c 43%,var(--violet) 82%);
+  opacity:.72;
+}
+[data-light] #home .profile-light::before{opacity:.34}
+#home .haze{filter:blur(6px);opacity:.27}
+#home .glow{filter:blur(3px);opacity:.72}
+#home .stars,#home .starlight{filter:none}
+.project.square .cover:before{opacity:.26}
+/* A surface tint instead of a live brightness filter on the rotating cards. */
+#belt .project{filter:none;position:relative}
+#belt .project::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:#03041a;opacity:.22;transition:opacity .32s;
+}
+[data-light] #belt .project::after{opacity:.06}
+#belt .project[data-slot="0"]::after,#belt .project:hover::after{opacity:0}
+.still #flight-dust{display:none}
+.journey .scene-title .art{filter:none}
+[data-light] .journey .scene-title .art{filter:none}
+
