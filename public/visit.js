@@ -2,6 +2,10 @@
 (() => {
  'use strict';
  const el=id=>document.getElementById(id);
+ if(window.startKarimLab){
+   for(const id of ['kt-banner','kt-settings','kt-intro','kt-privacy'])el(id)?.remove();
+   return;
+ }
  const box=el('kt-privacy'),banner=el('kt-banner'),form=el('kt-form'),viewer=el('viewer');
  const share=el('kt-chat-share'),chatDelete=el('kt-chat-delete'),notice=el('kt-chat-note');
  const key='kt-tab-v2',persistent='kt-remember-v2',windowMs=1800000,month=30*86400000;
