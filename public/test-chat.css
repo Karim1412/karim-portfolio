@@ -1,0 +1,27 @@
+/* All changes are scoped to the recorded test link. */
+#qa[data-lab=waiting] > :not(.jr-join),#qa[data-lab] #kt-chat-controls,#qa[data-lab] #kt-chat-note,#qa[data-lab] .jr-tabs #fit-tab{display:none!important}
+#qa[data-lab] [hidden]{display:none!important}
+#qa[data-lab] #ask-tab{pointer-events:none}
+#qa[data-lab] .jr-join{overflow:auto;min-height:0;flex:1;display:flex;align-items:safe center;justify-content:center;text-align:center;padding:1.15rem 1.3rem}
+.jr-welcome{width:min(100%,23rem);margin:auto}
+.jr-preview-face{display:grid;place-items:center;height:clamp(68px,16dvh,132px);margin-bottom:13px}
+.jr-preview-face #jr-stage{display:grid;place-items:center;width:100%;height:100%;max-height:clamp(68px,16dvh,132px);margin:auto}
+.jr-preview-face #jr-stage #jr-avatar{height:clamp(68px,16dvh,132px);width:auto}
+.jr-tag{font-size:11px;letter-spacing:.12em;color:var(--lav);font-weight:700}
+.jr-welcome h3{font-size:1.45rem;letter-spacing:-.04em;line-height:1.18;margin:10px 0}
+.jr-welcome p{font-size:14px;line-height:1.5;color:var(--text);margin:9px auto;max-width:22rem}
+#lab-terms{color:var(--ink);font-size:15px}
+#lab-go{margin-top:13px;min-height:46px;width:100%}
+#lab-leave{padding:8px 12px;font-size:14px;color:var(--lav)}
+#lab-code-field{display:block;margin-top:15px;text-align:left;font-size:13px}
+#lab-code{display:block;width:100%;padding:9px 12px;font-size:16px;margin-top:6px;border:1px solid var(--line);background:var(--slab);color:inherit;border-radius:10px}
+#lab-bar{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;font-size:12px;margin:1px 0 .68rem;line-height:1.38}
+#lab-bar span{color:var(--lav);display:flex;align-items:center;gap:6px}
+#lab-bar i{height:8px;width:8px;border-radius:50%;background:#fa927c}
+#lab-bar small{font-size:12px;color:var(--text)}
+#lab-delete,#lab-retry{margin-left:auto;text-decoration:underline;text-underline-offset:3px;font-size:12px;line-height:1.48}
+#lab-failed,#lab-error:not(:empty){font-size:13px;color:var(--ink);background:#bd8a8e28;border-radius:9px;line-height:1.5;padding:8px 12px}
+#lab-delete:disabled,#lab-go:disabled{opacity:.6}
+@media(max-width:450px){#lab-save{order:3;width:100%}}
+@media(max-height:620px){.jr-preview-face{height:64px}.jr-preview-face #jr-stage #jr-avatar{height:64px}.jr-welcome h3{font-size:20px}.jr-welcome p,#lab-terms{font-size:13px}}
+
