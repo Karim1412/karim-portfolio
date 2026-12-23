@@ -1,4 +1,4 @@
-/* Questions can be shared with a separate, optional control. The role form stays local. */
+/* Public sharing applies to the current conversation only. Role matching stays local. */
 (() => {
  'use strict';
  const {lookup,byId,match,jobKeys}=juniorIndex;
@@ -18,7 +18,7 @@
    if(modal.open&&modal.dataset.section==='qa')window.jrMotion?.play(busy?'think':event);
  }
  let turns=[],busy=false,abort=null,usesGroq=false,configured=false,questionScope='';
- let lab;
+ let publicRoom;
  const initial=['Who is Karim?','What has he built with RAG?','Which projects have videos?','Show me his CV'];
  const local='Portfolio search · Answers come from this site';
  const hosted='Groq AI · Questions and recent context go to Groq. Keep private information out of chat.';
@@ -85,7 +85,7 @@
    $$('.wait',thread).forEach(x=>x.remove());
  }
  function clear(){
-   window.ktChatReset?.();lab?.reset();
+   if(publicRoom&&!publicRoom.reset())return;
    stop();turns=[];thread.replaceChildren();input.value='';questionScope='';
    $('#skills-query').value='';$('#matches').replaceChildren();
    placeGuide('hello');buttons(initial);grow();revealLatest();
@@ -101,13 +101,13 @@
      configured=true;status.textContent=usesGroq?hosted:local;
    }catch{usesGroq=false}
  }
- async function reply(q,via='typed'){
+ async function reply(q,via='typed',choice){
    q=q.trim();if(!q||busy)return;
    if(/gsk_[a-z0-9]{10,}|sk-[a-z0-9_-]{12,}/i.test(q)){
      input.value='';grow();line('Please keep API keys out of chat. Your message was not sent.');placeGuide('idle');revealLatest();return;
    }
-   // Only submitted questions reach this hook. Never pass chat history, answers or drafts.
-   if(lab){if(!lab.canSend(q))return}else window.ktSubmitted?.(q,via);
+   if(publicRoom&&!publicRoom.canSend(q,via,choice))return;
+   const saved=(publicRoom?.sharing()?publicRoom:null);
    busy=true;
    const ctl=new AbortController();abort=ctl;
    const context=[...turns.slice(-3),...(questionScope?[questionScope]:[])].slice(-3);
@@ -117,8 +117,8 @@
    revealLatest();
    let result=lookup(q,context),mode='Portfolio search';
    const online=configured&&usesGroq&&result.allow;
-   if(lab){
-     try{result=await lab.turn(q,via,questionScope);mode=result.mode}
+   if(saved){
+     try{result=await saved.turn(q,via,questionScope);mode=result.mode}
      catch{
        if(abort!==ctl)return;
        bubble.remove();stop();input.value=q;grow();placeGuide('idle');revealLatest();return;
@@ -144,21 +144,21 @@
    const src=work.find(p=>p.id===result.sources[0]);
    if(src&&result.sources.length===1)turns[turns.length-1]=(q+' ('+src.name+')').slice(0,600);
    buttons(result.fr?['Ses stages','Sa formation','Son CV']:src?['What tools did he use for '+src.name+'?','Show other projects']:['Show project demos','How do I contact Karim?']);
-   stop();placeGuide('answer');revealLatest();lab?.focus();
+   stop();placeGuide('answer');revealLatest();publicRoom?.afterReply();
    if(inChat()&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
  }
  $('#question').onsubmit=e=>{e.preventDefault();reply(input.value)};
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();reply(input.value)}};
  function openJr(id){
-   show('qa','Karim Jr');toggleFit(false);
-   if(lab){lab.focus()}else if(!configured)checkMode();else status.textContent=usesGroq?hosted:local;
+   show('qa','Karim Jr');toggleFit(false);publicRoom?.open();
+   if(!configured)checkMode();else status.textContent=usesGroq?hosted:local;
    const p=work.find(p=>p.id===id);
    if(p){
      questionScope=p.name;
      buttons(['What was Karim’s role on '+p.name+'?','What tools did he use for '+p.name+'?','Show resources for '+p.name]);
    }else if(!turns.length&&!busy){questionScope='';buttons(initial)}
    revealLatest();
-   if((!lab||lab.ready())&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
+   if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
  }
  $('#ask').onclick=()=>openJr();
  $('#study').addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(b)openJr(b.dataset.chat)});
@@ -197,9 +197,8 @@
  window.visualViewport?.addEventListener('resize',fitScreen);
  window.visualViewport?.addEventListener('scroll',fitScreen);
  fitScreen();buttons(initial);
- if(window.startKarimLab){
-   lab=window.startKarimLab({reset:clear,submit:reply,showQA:()=>toggleFit(false)});
-   window.addEventListener('load',()=>openJr(),{once:true});
+ if(window.startPublicJr){
+   publicRoom=window.startPublicJr({reset:clear,submit:reply,grow});
  }
 })();
 

@@ -28,10 +28,10 @@
   <script defer src="search.js"></script>
   <script defer src="mascot.js"></script>
   <script defer src="question-guard.js"></script>
-  <script defer src="test-chat.js"></script>
+  <script defer src="public-chat.js"></script>
   <script defer src="junior.js"></script>
   <link rel="stylesheet" href="visit.css">
-  <link rel="stylesheet" href="test-chat.css">
+  <link rel="stylesheet" href="public-chat.css">
   <script defer src="visit.js"></script>
 </head>
 <body id="top">
@@ -356,11 +356,6 @@
     <div id="suggestions" aria-label="Suggested questions"></div>
   </div>
   <form id="question">
-    <div id="kt-chat-controls">
-      <label for="kt-chat-share"><input id="kt-chat-share" type="checkbox">Share new questions with Karim (kept up to 30 days)</label>
-      <button type="button" id="kt-chat-delete" hidden>Delete shared</button>
-    </div>
-    <small id="kt-chat-note" role="status" hidden></small>
     <label class="sr" for="query">Your question about Karim</label>
     <div class="queryline"><textarea rows="1" maxlength="600" required placeholder="Ask about Karim’s work…" id="query"></textarea><button class="button primary" id="send-jr">Send</button></div>
     <p id="chat-status" aria-live="polite">Searching this portfolio</p>
@@ -387,7 +382,7 @@
 
   <aside id="kt-banner" aria-label="Optional visit sharing" hidden>
     <div><strong>Share this visit with Karim?</strong>
-      <p>Share your city estimate, device, source and activity here, with an email alert. <button type="button" id="kt-details">Details</button></p>
+      <p>Share your city estimate, device, source and activity here. Karim may get an email alert. <button type="button" id="kt-details">Details</button></p>
       <label class="kt-memory"><input type="checkbox" id="kt-remember">Remember this browser and link visits for 30 days</label>
     </div>
     <div class="kt-buttons"><button id="kt-no" type="button">No thanks</button><button id="kt-yes" type="button">Allow</button></div>
@@ -397,10 +392,10 @@
       <button type="button" id="kt-close" aria-label="Close dialog">×</button>
       <h2 id="kt-heading">Visit privacy</h2>
       <section id="kt-info">
-        <p>With your permission, Karim gets an email when you visit. The alert includes the time, approximate city and country, browser, device, referring website and entry page. These details may be inaccurate.</p>
-        <p>The private dashboard also shows the approximate time zone, browser language, screen size category, tagged link, visible time and actions on this site. Upstash records expire after 30 days. Email alerts via Resend can remain in Karim’s inbox.</p>
+        <p>With your permission, Karim can receive an email when you visit. The alert includes the time, approximate city and country, browser, device, referring website and entry page. These details may be inaccurate.</p>
+        <p>The private dashboard also shows the approximate time zone, browser language, screen size category, tagged link, visible time and actions on this site. Shared visits can be reviewed in Karim’s dashboard for 30 days using Upstash or Firebase. Email alerts via Resend can remain in Karim’s inbox.</p>
         <p>Sharing applies to this tab. “Remember” also allows future visits in this browser for 30 days, linked by a random ID on this site. A shared browser may link visits by different people.</p>
-        <p>Karim sees question text only if you enable it in chat. Closing the chat turns question sharing off. The last 30 shared questions per session are kept for up to 30 days. When sharing visits, these may be linked with your introduction and visits. You can also share just your questions. The dashboard never collects other browsing history, drafts or role descriptions.</p>
+        <p>When you choose Send &amp; share in Karim Jr, Firebase saves that chat’s questions and replies for Karim to review in his dashboard for 30 days. Use Delete chat in the conversation to remove it. Send privately keeps the conversation out of his dashboard. Groq may process the question and recent context in either mode. If you also check the link option, this chat is shown with your shared visit, including any introduction and remembered browser history. Unlinked chats stay separate. Removing visits breaks their links. Delete chats separately before leaving.</p>
         <p>The full site works with sharing off. Use the shield to change your choice or email <a href="mailto:karim.thabet@ieee.org">karim.thabet@ieee.org</a>. Providers may keep separate technical logs.</p>
         <label class="kt-memory"><input type="checkbox" id="kt-remember-more">Remember this browser and link visits for 30 days</label>
         <div class="kt-buttons">
