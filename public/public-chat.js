@@ -103,7 +103,7 @@ window.startPublicJr=({reset})=>{
      attached=a.linked===true;
      count=a.number;last=resolveVisit=null;full=!!a.full;
      review();
-     return {text:a.text,sources:a.sources||[],mode:a.mode==='Groq'?'Groq AI':'Portfolio search'};
+     return {text:a.text,sources:Array.isArray(a.sources)?a.sources:[],mode:a.mode==='Groq'?'groq':'search',kind:a.kind};
    }catch(e){
      if(e.status===403||e.status===404){
        last=null;stopSaving();return null;

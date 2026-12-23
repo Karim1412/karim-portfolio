@@ -25,13 +25,13 @@
   <script defer src="models.js"></script>
   <script defer src="portfolio.js"></script>
   <script defer src="valley.js"></script>
-  <script defer src="search.js"></script>
+  <script defer src="search.js?v=8"></script>
   <script defer src="mascot.js"></script>
   <script defer src="question-guard.js"></script>
-  <script defer src="public-chat.js?v=6"></script>
-  <script defer src="junior.js?v=6"></script>
+  <script defer src="public-chat.js?v=8"></script>
+  <script defer src="junior.js?v=8"></script>
   <link rel="stylesheet" href="visit.css?v=7">
-  <link rel="stylesheet" href="public-chat.css?v=6">
+  <link rel="stylesheet" href="public-chat.css?v=8">
   <script defer src="visit.js?v=7"></script>
 </head>
 <body id="top">
@@ -295,7 +295,7 @@
     <div class="kt-center">
       <button id="advance" aria-label="Go to next section"><svg class="icon" aria-hidden="true"><use href="#mouse"/></svg><span>Scroll to explore</span></button>
       <div id="kt-home-foot">
-        <small id="kt-notice"><span id="kt-notice-copy">Karim sees activity, estimated city and linked chats across visits for 30 days.</span> <a id="kt-p-link" href="#kt-p" aria-haspopup="dialog" aria-controls="kt-p">p</a></small>
+        <small id="kt-notice"><span id="kt-notice-copy">Karim sees activity, estimated city and linked chats across visits for 30 days.</span> <a id="kt-privacy-link" href="#kt-privacy" aria-haspopup="dialog" aria-controls="kt-privacy">Privacy</a></small>
       </div>
     </div>
     <div class="tools">
@@ -354,15 +354,15 @@
         </div>
       </div>
       <h3>Hi, I’m Karim Jr.</h3>
-      <p>Ask me about Karim’s projects, experience or how his skills fit your team.</p>
+      <p>Ask about Karim’s work, explore an idea or bring a question of your own.</p>
     </div>
     <div id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
     <div id="suggestions" aria-label="Suggested questions" aria-describedby="kt-notice-copy"></div>
   </div>
   <form id="question">
     <div role="alert" id="jr-error" hidden></div>
-    <label class="sr" for="query">Your question about Karim</label>
-    <div class="queryline"><textarea rows="1" maxlength="600" required placeholder="Ask about Karim’s work…" id="query" aria-describedby="kt-notice-copy jr-error"></textarea><button class="button primary" id="send-jr" type="submit" aria-describedby="kt-notice-copy jr-error">Send</button></div>
+    <label class="sr" for="query">Your question for Karim Jr</label>
+    <div class="queryline"><textarea rows="1" maxlength="600" required dir="auto" placeholder="Ask Karim Jr anything…" id="query" aria-describedby="kt-notice-copy jr-error"></textarea><button class="button primary" id="send-jr" type="submit" aria-describedby="kt-notice-copy jr-error">Send</button></div>
   </form>
   <form id="match" hidden>
    <h3>How does Karim fit your role?</h3><p>Choose an area or paste the skills you need. I’ll find examples from Karim’s projects and experience.</p>
@@ -385,10 +385,10 @@
     </div>
   </dialog>
 
-  <dialog id="kt-p" aria-labelledby="kt-heading">
+  <dialog id="kt-privacy" aria-labelledby="kt-heading">
     <div class="kt-pop">
       <button type="button" id="kt-close" aria-label="Close dialog">×</button>
-      <h2 id="kt-heading">p</h2>
+      <h2 id="kt-heading">Privacy</h2>
       <section id="kt-info">
         <p id="kt-summary"></p>
         <label for="kt-share-mode" class="kt-mode-label">What Karim can see</label>
