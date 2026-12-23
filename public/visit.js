@@ -2,12 +2,7 @@
 (() => {
  'use strict';
  const el=id=>document.getElementById(id);
- if(window.startKarimLab){
-   for(const id of ['kt-banner','kt-settings','kt-intro','kt-privacy'])el(id)?.remove();
-   return;
- }
  const box=el('kt-privacy'),banner=el('kt-banner'),form=el('kt-form'),viewer=el('viewer');
- const share=el('kt-chat-share'),chatDelete=el('kt-chat-delete'),notice=el('kt-chat-note');
  const key='kt-tab-v2',persistent='kt-remember-v2',windowMs=1800000,month=30*86400000;
  const hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
  const valid=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
@@ -24,6 +19,14 @@
  const save=()=>{try{sessionStorage.setItem(key,JSON.stringify(state))}catch{}};
  const expired=()=>!state.started||Date.now()-state.started>=windowMs;
  const active=()=>state.choice==='yes'&&!!state.token&&!expired();
+ // Only returned on a shared first send after the separate link choice.
+ window.ktLinkable=active;
+ window.ktLinkToVisit=async()=>{
+   if(!active())return '';
+   const initial=state.token;
+   const ok=await start();
+   return ok&&active()&&state.token===initial?initial:'';
+ };
  const page=()=>/^#project\/(oued|motoguard|aquasphere|arco|quiz|battle|scizor|football|bijoux)$/.test(location.hash)?location.hash.slice(1):document.body.dataset.section||'home';
  const landing=page();
  const rememberCheck=el('kt-remember-more');
@@ -75,12 +78,13 @@
  let busy,timeout,waiting=false;
  let trackedPage=page(),mark=performance.now(),visible=!document.hidden;
  function announce(){
+   window.dispatchEvent(new Event('kt-visit-state'));
    banner.hidden=!!state.choice||box.open||viewer.open||document.hidden;
    if(state.choice){el('kt-deep-choice')?.remove();el('kt-settings').classList.remove('kt-labeled')}
  }
  async function post(payload){
    const res=await fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},
-     credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(payload),keepalive:true,cache:'no-store'});
+     signal:AbortSignal.timeout(14000),credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(payload),keepalive:true,cache:'no-store'});
    if(!res.ok){const msg=await res.json().catch(()=>null);throw Error(msg?.error||'Please try again later.')}
    if(!(await res.json()).ok)throw Error('Visit service is unavailable.');
  }
@@ -115,6 +119,7 @@
  }
  function flush(){
    count();
+   if(waiting&&active()&&!state.ready&&!busy){start();return}
    if(!waiting||!state.ready||!active())return;
    const {token,events}=state;
    const seen=Object.fromEntries(Object.entries(state.seen).map(([k,v])=>[k,Math.floor(v/1000)]).filter(([,v])=>v>0));
@@ -134,7 +139,7 @@
    clearTimeout(timeout);waiting=false;unremember();
    state.ready=false;state.choice='no';state.started=0;
    el('kt-remember').checked=false;
-   clearChatChoice();save();announce();
+   save();announce();
  }
  window.addEventListener('storage',event=>{
    if(browser&&(event.key===persistent||event.key===null)&&remembered()?.id!==browser.id){
@@ -181,7 +186,7 @@
    el('kt-heading').textContent=introduce?'Introduce yourself':'Visit privacy';
    if(introduce){
      if(state.sent)el('kt-result').textContent='Thanks, Karim has your introduction.';
-     el('kt-permission').textContent='Share these details with Karim by email and in his dashboard for up to 30 days. Emails can remain in his inbox.'+(active()?' Include my visit and any questions I chose to share.':' Visit analytics stay separate.');
+     el('kt-permission').textContent='Share these details with Karim by email and in his dashboard for up to 30 days. Emails can remain in his inbox.'+(active()?' Include my shared visit details.':' Visit analytics stay separate.');
    }else if(state.choice){
      el('kt-result').textContent=active()?(state.ready?(browser?'Browser recognition is on.':'Sharing this visit only.'):'No visit confirmation yet.'):'Visit sharing is off.';
    }
@@ -210,11 +215,11 @@
    const groups=[...new Set([state.retired,browser?.id].filter(valid))];
    stop();el('kt-delete').disabled=true;
    try{
-     await Promise.all([busy,queue]);
+     await busy;
      for(const id of groups)await post({kind:'forgetBrowser',token:id,browserToken:id});
      await Promise.all(old.map(token=>post({kind:'forget',token})));
-     state={choice:'no'};save();show();chatDelete.hidden=true;
-     el('kt-result').textContent='Records removed. Emails and exported files cannot be recalled.';
+     state={choice:'no'};save();show();
+     el('kt-result').textContent='Visit records removed. Use Delete chat in Karim Jr to remove a saved conversation. Sent mail and exports remain.';
    }catch{el('kt-result').textContent='Sharing stopped. Could not confirm removal. Retry here or contact Karim.'}
    finally{el('kt-delete').disabled=false}
  };
@@ -234,48 +239,10 @@
    }catch(err){el('kt-result').textContent=err.message+' You can also email karim.thabet@ieee.org.'}
    finally{el('kt-submit').disabled=false;el('kt-delete').disabled=false}
  };
- // Question sharing has its own unchecked, in-memory choice and never sends earlier messages.
- let queue=Promise.resolve();
- function note(s){notice.hidden=!s;notice.textContent=s}
- function clearChatChoice(){share.checked=false;note('')}
- window.ktChatReset=clearChatChoice;
- share.checked=false;
- share.onchange=()=>note(share.checked?(active()?'New questions will be linked to this visit. Omit private details.':'Only new questions will be shared. Omit private details.'):'Future questions will stay out of the dashboard.');
- chatDelete.hidden=!state.questions?.length;
- window.ktSubmitted=(q,via)=>{
-   record('question');
-   if(!share.checked)return;
-   const text=window.ktCleanQuestion(q);
-   if(!text){note('This question was excluded from sharing.');return}
-   const shared=active();
-   if(!shared&&(!state.questionToken||Date.now()-state.questionStarted>windowMs)){
-     state.questionToken=hex();state.questionStarted=Date.now();
-   }
-   const token=shared?state.token:state.questionToken;
-   const startIfNeeded=shared?start():true;
-   const message=hex();
-   state.questions=[...new Set([...(state.questions||[]),token])].slice(-12);
-   save();chatDelete.hidden=false;
-   queue=queue.then(async()=>{
-     if(!await startIfNeeded)throw Error();
-     await post({kind:'question',token,shared,shareQuestion:true,message,via,text});
-     if(share.checked)note(text===q?'Question shared. Uncheck to stop.':'Shared with sensitive patterns masked.');
-   }).catch(()=>note('Sharing failed. Your chat still works.'));
- };
- chatDelete.onclick=async()=>{
-   clearChatChoice();chatDelete.disabled=true;share.disabled=true;
-   try{
-     await queue;
-     await Promise.all((state.questions||[]).map(token=>post({kind:'deleteQuestions',token})));
-     delete state.questionToken;delete state.questions;save();chatDelete.hidden=true;
-     note('Shared questions for this tab removed.');
-   }catch{note('Removal could not be confirmed. Try again.')}
-   finally{share.disabled=chatDelete.disabled=false}
- };
+ // No chat text or session identifiers are sent through visit analytics.
  new MutationObserver(()=>record(page())).observe(document.body,{attributes:true,attributeFilter:['data-section']});
  new MutationObserver(()=>{
    announce();
-   if(!viewer.open||viewer.dataset.section!=='qa')clearChatChoice();
    if(viewer.open){
      const what={study:page(),meet:'about',courses:'training',qa:'chat',catalog:'catalog',draft:'email'}[viewer.dataset.section];
      if(what)record(what);
@@ -301,10 +268,10 @@
    else if(a.closest('#study')&&/^https:/.test(href))record('demo');
  },true);
  el('match').addEventListener('submit',()=>record('role'));
- window.addEventListener('pagehide',()=>{flush();visible=false;clearChatChoice()});
+ window.addEventListener('pagehide',()=>{flush();visible=false;});
  window.addEventListener('pageshow',e=>{if(e.persisted){visible=!document.hidden;mark=performance.now();start()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{visible=true;mark=performance.now();announce();start()}});
- setInterval(()=>{if(!document.hidden&&active())flush()},30000);
+ setInterval(()=>{if(!document.hidden&&state.choice==='yes'){if(expired())start();else flush()}},30000);
  if(!document.hidden)start();
  announce();
 })();
