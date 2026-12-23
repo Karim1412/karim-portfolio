@@ -358,15 +358,15 @@
   <form id="question">
     <div id="jr-sharing" hidden>
       <div id="jr-state">
-        <label id="jr-save-row" hidden><input id="jr-save" type="checkbox" autocomplete="off">Share this chat with Karim for 30 days</label>
+        <label id="jr-save-row" hidden><input id="jr-save" type="checkbox" autocomplete="off" checked>Share questions and replies with Karim for 30 days</label>
         <span id="jr-shared-note" role="status"></span>
         <button type="button" id="jr-delete" hidden>Delete chat</button>
       </div>
-      <label id="jr-link-row" hidden><input type="checkbox" id="jr-link" autocomplete="off">Link it to my visit and any introduction</label>
+      <label id="jr-link-row" hidden><input type="checkbox" id="jr-link" autocomplete="off" checked>Link this chat to my visit and any introduction</label>
       <div role="alert" id="jr-error" hidden></div>
     </div>
     <label class="sr" for="query">Your question about Karim</label>
-    <div class="queryline"><textarea rows="1" maxlength="600" required placeholder="Ask about Karim’s work…" id="query" aria-describedby="chat-status"></textarea><button class="button primary" id="send-jr" type="submit" aria-describedby="jr-shared-note">Send</button></div>
+    <div class="queryline"><textarea rows="1" maxlength="600" required placeholder="Ask about Karim’s work…" id="query" aria-describedby="jr-sharing chat-status"></textarea><button class="button primary" id="send-jr" type="submit" aria-describedby="jr-sharing">Send</button></div>
     <p id="chat-status" aria-live="polite">Searching this portfolio</p>
   </form>
   <form id="match" hidden>
@@ -404,8 +404,8 @@
           <button type="button" id="kt-off">Stop sharing</button><button type="button" id="kt-on">Save choices</button>
         </div>
         <details class="kt-about"><summary>Chat and data storage</summary>
-          <p>Visit sharing excludes chat text. Karim Jr only saves a transcript to Karim’s dashboard if you check the chat sharing box before sending. You can choose separately to link it to this visit and any introduction or remembered visits. Groq may process questions and recent context in either mode.</p>
-          <p>Shared chats are visible in the dashboard for 30 days. Use Delete chat before leaving to remove one. Removing a visit doesn’t erase a saved chat. Firebase stores shared chats. Visits use Firebase or Upstash, depending on the site settings. Service providers may keep technical logs.</p>
+          <p>Karim Jr shares questions and replies with Karim for 30 days and links them to the current shared visit by default. Karim can see any introduction on that visit. Before your first message, uncheck linking to share the chat separately, or uncheck sharing to keep it private. This browser remembers those choices when storage is available. Groq may process questions and recent context in either mode.</p>
+          <p>Use Delete chat before leaving to remove a saved conversation from the dashboard. Removing a visit doesn’t erase a saved chat. Firebase stores shared chats. Visits use Firebase or Upstash, depending on the site settings. Service providers may keep technical logs.</p>
           <p>The full portfolio works with sharing off. For help, email <a href="mailto:karim.thabet@ieee.org">karim.thabet@ieee.org</a>.</p>
         </details>
         <button type="button" class="kt-text" id="kt-say">Introduce yourself to Karim</button>

@@ -3,8 +3,8 @@
 #jr-sharing{font-size:13px;line-height:1.42;color:var(--text);margin:0 0 .48rem}
 #jr-state{display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-height:1.6rem}
 #jr-shared-note{min-width:0;text-wrap:pretty}
-#jr-save-row,#jr-link-row{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;min-height:1.65rem}
-#jr-link-row{font-size:12px}
+#jr-save-row,#jr-link-row{margin:0;display:flex;text-wrap:pretty;align-items:center;gap:8px;cursor:pointer;font-size:13px;min-height:1.65rem}
+#jr-link-row{font-size:12px;font-weight:500}
 #jr-sharing input{width:16px;height:16px;margin:0;accent-color:var(--lav);flex:none;cursor:pointer}
 #jr-delete{color:var(--lav);text-decoration:underline;text-underline-offset:3px;flex:none;font-weight:700;padding:3px 0}
 #jr-error{background:var(--lift);color:var(--ink);margin-top:.3rem;border-radius:10px;padding:.5rem .7rem}
@@ -24,3 +24,5 @@
  #question[data-sharing] #chat-status{font-size:11px;margin-top:.23rem}
  #viewer[data-section=qa] #question[data-sharing]{flex-shrink:0;max-height:calc(100dvh - 116px);overflow:auto}
 }
+/* A pointer resting at the lower edge must not move the send target away. */
+#question #send-jr:hover{transform:none}
