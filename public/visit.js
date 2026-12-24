@@ -8,6 +8,7 @@
  const offline=document.documentElement.hasAttribute('data-local-preview')||location.protocol==='file:';
  const offKey='kt-visits-off',settings=el('kt-privacy-link'),details=el('kt-detailed');
  const signal=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
+ const detailsOff='kt-details-off',returnOff='kt-return-off';
  const optOut=k=>{try{return localStorage.getItem(k)==='1'}catch{return false}};
  const storeOff=(k,off)=>{try{if(off)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch{}};
  const savedOff=()=>optOut(offKey);
@@ -426,4 +427,3 @@
  announce();
  if(!document.hidden)start();
 })();
-
