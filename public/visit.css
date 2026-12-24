@@ -91,4 +91,3 @@
  :root{--hud:calc(4.55rem + env(safe-area-inset-bottom))}
  .hud{padding-bottom:calc(.15rem + env(safe-area-inset-bottom))}
 }
-#kt-notice{display:none}
