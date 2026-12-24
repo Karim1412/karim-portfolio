@@ -161,7 +161,7 @@
    else if(chat==='private')text=visits?noticeFor('visits'):'No new messages are shared with Karim.';
    else if(chat==='unlinked')text=noticeFor(visits?'separate':'chats');
    else if(chat==='linked'&&visits)text=noticeFor('linked');
-   copy.textContent=activeMode()==='off'?'':'.';
+   copy.textContent=activeMode()==='off'?'':'Visits, city and chats are saved for 30 days.';
  }
  function setChatOptions(value){
    const old=activeMode();
