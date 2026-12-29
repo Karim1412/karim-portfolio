@@ -108,7 +108,6 @@ const work = [
     overview:'I designed and developed an immersive digital experience for the launch of the IEEE EPI Student Branch zip-up hoodie. Visitors enter a cinematic mountain environment, interact with a responsive eagle and dive through its eye to discover the collection in 3D.',
     detail:[
       ['Cinematic 3D experience','I created a scroll-driven journey using Three.js and custom GLSL shaders. The eagle follows the visitor’s cursor, while camera movements, dynamic lighting, particle effects and seamless transitions guide visitors from the opening scene to a rotating display of hoodies.'],
-      ['Interactive product customization','I built a real-time 3D product configurator that allows visitors to rotate the hoodie, zoom into its details, switch between four color options and select their preferred size. I also developed an interactive lookbook and a client-side shopping bag with selection validation.']
     ],
     repo:'',video:'1vFkuztSkE4FvyhfjDitVbOlMMlbC9-vS',
     live:'https://karim1412.github.io/ieee_epi_hoodie/',action:'Live website'
