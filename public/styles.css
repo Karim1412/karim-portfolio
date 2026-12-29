@@ -115,6 +115,8 @@ h1 span{background:linear-gradient(116deg,#fcfaff 4%,#dedbff 35%,#afa4ff 83%);-w
 .project[data-slot="1"]:hover,.project[data-slot="-1"]:hover{opacity:1;filter:brightness(.9);border-color:var(--hue)}
 .cover{height:clamp(11rem,25.5svh,17rem);overflow:hidden;background:#090d1e;position:relative}
 .cover img{height:100%;width:100%;object-fit:cover}
+/* Center the full-height subject, even on very short, wide screens. */
+.panoramic .cover img{position:relative;left:50%;translate:-50% 0;width:auto;max-width:none}
 .square .cover img{position:relative;width:auto;max-width:100%;margin:auto;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent)}
 .square .cover{background:#040918}
 .square .cover>.mist{position:absolute;inset:-15%;opacity:.42;background-size:cover;background-position:center;filter:blur(24px)}
@@ -221,6 +223,15 @@ dialog[data-section=catalog]{width:min(56rem,100% - 2rem)}
 .case-copy>p:first-child{color:#f3f1ff;font-size:1.1rem}
 .case-copy h3,.example h3{font-size:1.15rem;color:#d6ccff;margin:1.42rem 0 .46rem}
 .case-art{margin:auto;width:100%;object-fit:contain;max-height:42svh;background:#03071a;border-radius:1rem}
+.case-art.panoramic{aspect-ratio:3/2;object-fit:cover;object-position:center}
+@media(max-width:400px){
+ #study:has(.case-art.panoramic) .study-nav{flex-wrap:nowrap;gap:.45rem}
+ #study:has(.case-art.panoramic) #project-list{flex:none}
+ #study:has(.case-art.panoramic) .date{text-align:right;text-wrap:balance}
+}
+@media(max-width:365px){
+ #study:has(.case-art.panoramic) .resources .button{flex:auto}
+}
 iframe{width:100%;aspect-ratio:16/10;border:none;border-radius:.7rem;background:black}
 .resources,.draft-actions{margin-top:1.12rem}
 .resources .button{font-size:.92rem;min-height:2.8rem;padding:.55rem .95rem}
@@ -426,6 +437,15 @@ input::placeholder{color:#adb0ca}
  .study-nav{gap:.3rem}
  .study-nav .date{font-size:.8rem}
  .dialog-head h2{font-size:1.42rem}
+}
+/* Fit the longer card description above the fixed controls on short phones. */
+@media(max-width:390px) and (max-height:700px){
+ .project-stage:has(.panoramic[data-slot="0"]){padding-block:calc(var(--bar) + .3rem) var(--hud)}
+ .project.panoramic .caption p{font-size:.936rem}
+}
+@media(max-width:350px) and (max-height:610px){
+ .project.panoramic .caption{padding:.5rem}
+ .project.panoramic .caption p{font-size:.875rem;line-height:1.36}
 }
 @media(max-height:705px) and (min-width:631px){
  .cover{height:18.5svh}

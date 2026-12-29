@@ -45,7 +45,7 @@
      return ok&&current()?initial:'';
    };
  };
- const page=()=>/^#project\/(oued|motoguard|aquasphere|arco|quiz|battle|scizor|football|bijoux)$/.test(location.hash)?location.hash.slice(1):document.body.dataset.section||'home';
+ const page=()=>work.some(p=>location.hash==='#project/'+p.id)?location.hash.slice(1):document.body.dataset.section||'home';
  const landing=page();
  const rememberCheck=el('kt-remember-more');
  let browser=offline?null:remembered();

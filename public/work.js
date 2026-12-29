@@ -99,9 +99,22 @@ const work = [
       ['Page transitions','I split the storefront into pages that load on demand with React and Suspense. Framer Motion handles transitions as visitors move between views.']
     ],
     repo:'ecommerce_bijoux',video:'1r5xLuNg8Zu9FXGPlyjJ6qX3v25PR_KAS'
+  },
+  {
+    id:'ascent-ieee-epi-sb',name:'ASCENT — Ecommerce',area:'Interactive 3D Experience',industry:'Fashion & Apparel',type:'web',hue:'#8ed3ff',
+    cover:'panoramic',alt:'A glowing blue wireframe eagle facing forward against a dark navy background.',
+    summary:'An immersive 3D product experience created for the IEEE EPI Student Branch hoodie launch, combining cinematic storytelling, real-time 3D visualization and interactive product customization.',
+    stack:['JavaScript','Three.js','WebGL','GLSL','HTML5','CSS3','Canvas API'],
+    overview:'I designed and developed an immersive digital experience for the launch of the IEEE EPI Student Branch zip-up hoodie. Visitors enter a cinematic mountain environment, interact with a responsive eagle and dive through its eye to discover the collection in 3D.',
+    detail:[
+      ['Cinematic 3D experience','I created a scroll-driven journey using Three.js and custom GLSL shaders. The eagle follows the visitor’s cursor, while camera movements, dynamic lighting, particle effects and seamless transitions guide visitors from the opening scene to a rotating display of hoodies.'],
+      ['Interactive product customization','I built a real-time 3D product configurator that allows visitors to rotate the hoodie, zoom into its details, switch between four color options and select their preferred size. I also developed an interactive lookbook and a client-side shopping bag with selection validation.']
+    ],
+    repo:'',video:'1vFkuztSkE4FvyhfjDitVbOlMMlbC9-vS',
+    live:'https://karim1412.github.io/ieee_epi_hoodie/',action:'Live website'
   }
 ];
-const order=['oued','aquasphere','motoguard','arco','quiz','battle','scizor','football','bijoux'];
+const order=['oued','aquasphere','motoguard','arco','quiz','battle','scizor','football','bijoux','ascent-ieee-epi-sb'];
 work.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 const githubHome = 'https://github.com/Karim1412';
 const jobs=[

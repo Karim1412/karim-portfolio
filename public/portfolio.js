@@ -192,15 +192,17 @@ window.addEventListener('keydown',e=>{
     e.preventDefault();slide(state.slide+(e.key==='ArrowLeft'?-1:1));
   }
 });
-// Select any of the nine projects in the spatial gallery or the index.
+// The gallery and index share the same order and project count.
 function card(p,i){
-  return '<article class="project '+(p.workflow?'wide':'square')+'" style="--hue:'+p.hue+'" data-id="'+i+'">'+
-   '<div class="cover"><img decoding="async" width="544" height="300" draggable="false" alt="" src="assets/'+p.id+'.webp"></div>'+
-   '<div class="caption"><div class="topic">'+safe(p.area)+'</div><h3>'+safe(p.name)+'</h3><p>'+safe(p.summary)+'</p>'+
+  const shape=p.cover||(p.workflow?'wide':'square');
+  return '<article class="project '+shape+'" style="--hue:'+p.hue+'" data-id="'+i+'">'+
+   '<div class="cover"><img decoding="async" width="544" height="300" draggable="false" alt="'+safe(p.alt||'')+'" src="assets/'+p.id+'.webp"></div>'+
+   '<div class="caption"><div class="topic">'+safe(p.industry||p.area)+'</div><h3>'+safe(p.name)+'</h3><p>'+safe(p.summary)+'</p>'+
    '<div class="card-actions"><button class="button project-open" data-details="'+i+'" aria-label="Explore '+safe(p.name)+'">Project details '+icon('plus')+'</button>'+
    '<span class="hint">'+icon(p.video?'play':p.live?'play':p.workflow?'cube':p.file?'github':'sound')+(p.video?'Video demo':p.live?'Live app':p.workflow?'3D view':p.file?'Code':'Audio example')+'</span></div></div></article>';
 }
 const belt=$('#belt');
+$('#open-index span').textContent='All '+work.length+' projects';
 belt.innerHTML=work.map(card).join('');
 const cards=$$('.project');
 $('#position').innerHTML=work.map((p,i)=>'<button data-select="'+i+'" title="'+p.name+'" aria-label="Show '+p.name+'"></button>').join('');
@@ -210,12 +212,12 @@ function slide(n){
   state.slide=(n+work.length)%work.length;
   cards.forEach((el,i)=>{
     let gap=i-state.slide;
-    if(gap>4)gap-=work.length;
-    if(gap<-4)gap+=work.length;
+    if(gap>work.length/2)gap-=work.length;
+    else if(gap<-work.length/2)gap+=work.length;
     el.dataset.slot=gap;
     el.setAttribute('aria-hidden',gap!==0?'true':'false');
     $('button',el).tabIndex=gap===0?0:-1;
-    el.style.zIndex=String(9-Math.abs(gap));
+    el.style.zIndex=String(work.length-Math.abs(gap));
     const dot=$('[data-select="'+i+'"]');
     dot.setAttribute('aria-pressed',String(i===state.slide));
   });
@@ -325,7 +327,7 @@ modal.addEventListener('close',()=>{
 });
 $('#about-nav').onclick=$('#bio').onclick=()=>show('meet','About Karim');
 $('[data-cert]').onclick=()=>show('courses','Certifications & training');
-$('#entries').innerHTML=work.map((p,i)=>'<button data-entry="'+i+'"><img src="assets/'+p.id+'.webp" alt=""><span><b>'+p.name+'</b><small>'+p.area+' · '+(p.video?'Video':p.live?'Live app':p.workflow?'3D view':p.file?'Source code':'Audio')+'</small></span>'+icon('plus')+'</button>').join('');
+$('#entries').innerHTML=work.map((p,i)=>'<button data-entry="'+i+'"><img loading="lazy" decoding="async" src="assets/'+p.id+'.webp" alt=""><span><b>'+p.name+'</b><small>'+p.area+' · '+(p.video?'Video':p.live?'Live app':p.workflow?'3D view':p.file?'Source code':'Audio')+'</small></span>'+icon('plus')+'</button>').join('');
 function catalog(filter='all'){
   show('catalog','All projects');
   route('#'+panels[state.chapter].id,true);
@@ -409,16 +411,19 @@ function openProject(i,viaList){
   if(withModel)links+='<button class="button primary" id="diagram-toggle">'+icon('stack')+'View workflow</button>';
   if(p.workflow)links+='<a class="button glass" id="diagram-large" '+(withModel?'hidden':'')+' href="'+path+'"'+blank+'>Full-size diagram</a>';
   if(p.video)links+='<button class="button primary" id="video">'+icon('play')+'Watch demo</button><a class="button glass" href="'+direct+'/view"'+blank+'>Open in Drive</a>';
-  if(p.repo||p.profile)links+='<a class="button glass" href="'+githubHome+(p.repo?'/'+p.repo:'')+'"'+blank+'>'+icon('github')+(p.repo?'Source code':'GitHub profile')+'</a>';
+  if(p.repo||p.profile){
+    const url=p.repo?.startsWith('https://github.com/')?p.repo:githubHome+(p.repo?'/'+p.repo:'');
+    links+='<a class="button glass" href="'+safe(url)+'"'+blank+'>'+icon('github')+(p.repo?'Source code':'GitHub profile')+'</a>';
+  }
   if(p.file)links+='<a class="button primary" href="'+githubHome+'/'+p.repo+'/'+p.file+'"'+blank+'>Prediction logic</a>';
-  if(p.live)links+='<a class="button primary" href="'+p.live+'"'+blank+'>'+icon('play')+p.action+'</a>';
+  if(p.live)links+='<a class="button '+(p.video?'glass':'primary')+'" href="'+safe(p.live)+'"'+blank+'>'+icon(p.video?'orbit':'play')+safe(p.action)+'</a>';
   show('study',p.name);
   route('#project/'+p.id,true);
   const sample=p.id==='arco'?'<div class="example"><h3>Listen to a phrase</h3><p>This short synthesized melody illustrates note timing. The notes are written in advance, independent of the model.</p><div id="note-sequence">'+['D','F♯','A','B','A','F♯','E','D'].map((n,k)=>'<span style="--pitch:'+([0,4,7,9,7,4,2,0][k])+'">'+n+'</span>').join('')+'</div><button class="button primary small" id="listen">'+icon('play')+'Play phrase</button></div>':'';
   const label={aquasphere:'Fish with mesh contours and fins',oued:'Two sensor stations connected across a riverbed',motoguard:'Industrial motor with a shaft, housing and windings'};
   const model=withModel?'<div id="model" style="--hue:'+p.hue+'"><span>3D concept</span><canvas tabindex="0" aria-label="'+label[p.id]+'. Drag or use arrow keys to rotate. Home resets the view." role="img"></canvas><span id="rotate-hint">Drag to rotate</span><div class="model-controls"><button class="reset-angle" title="Reset angle" aria-label="Reset angle">'+icon('reset')+'</button><button class="spin"></button></div></div>':'';
   $('#study').innerHTML='<div class="study-nav"><button class="plain" id="project-list">'+icon('grid')+'All projects</button><span class="date">'+safe(p.area)+(p.year?' · '+p.year:'')+'</span></div>'+
-    '<div class="mobile-proof">'+safe(p.summary)+'</div><div class="case"><div><div id="illustration">'+model+'<img '+(withModel?'hidden':'')+' class="case-art" src="'+(p.workflow?path:'assets/'+p.id+'.webp')+'" alt="'+safe(p.workflow||p.name+' concept illustration')+'"></div>'+
+    '<div class="mobile-proof">'+safe(p.summary)+'</div><div class="case"><div><div id="illustration">'+model+'<img '+(withModel?'hidden':'')+' decoding="async" class="case-art'+(p.cover?' '+p.cover:'')+'" src="'+(p.workflow?path:'assets/'+p.id+'.webp')+'" alt="'+safe(p.workflow||p.alt||p.name+' concept illustration')+'"></div>'+
     '<div class="resources">'+links+'</div>'+sample+'</div><div class="case-copy"><p>'+safe(p.overview)+'</p>'+
     p.detail.map(([label,info])=>'<h3>'+label+'</h3><p>'+safe(info)+'</p>').join('')+tags(p.stack)+'<button class="plain case-jr" data-chat="'+p.id+'"><span class="art junior-face" aria-hidden="true"></span>Ask Karim Jr about this project</button></div></div>';
   if(withModel){
